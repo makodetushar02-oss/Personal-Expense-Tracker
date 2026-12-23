@@ -107,3 +107,42 @@ export async function deleteBudget(id) {
     method: 'DELETE',
   })
 }
+
+export async function fetchRecurringTransactions() {
+  const { data } = await request('/recurring')
+  return data.map(normalizeTransaction)
+}
+
+export async function createRecurringTransaction(rule) {
+  const { data } = await request('/recurring', {
+    method: 'POST',
+    body: JSON.stringify(rule),
+  })
+  return normalizeTransaction(data)
+}
+
+export async function toggleRecurringTransaction(id, isActive) {
+  const { data } = await request(`/recurring/${id}/toggle`, {
+    method: 'PATCH',
+    body: JSON.stringify({ isActive }),
+  })
+  return normalizeTransaction(data)
+}
+
+export async function processDueRecurringTransactions() {
+  const { data } = await request('/recurring/process', {
+    method: 'POST',
+  })
+  return {
+    createdTransactions: (data.createdTransactions || []).map(
+      normalizeTransaction
+    ),
+    updatedRules: (data.updatedRules || []).map(normalizeTransaction),
+  }
+}
+
+export async function deleteRecurringTransaction(id) {
+  await request(`/recurring/${id}`, {
+    method: 'DELETE',
+  })
+}

@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs'
 import express from 'express'
 import jwt from 'jsonwebtoken'
 import { requireAuth } from '../middleware/authMiddleware.js'
-import User from '../models/User.js'
+import { createUser, findUserByEmail, findUserById } from '../models/User.js'
 
 const router = express.Router()
 
@@ -16,7 +16,7 @@ function signToken(userId) {
 
 function formatUser(user) {
   return {
-    id: user._id,
+    id: user.id,
     name: user.name,
     email: user.email,
   }
@@ -39,19 +39,19 @@ router.post('/register', async (req, res, next) => {
       })
     }
 
-    const existing = await User.findOne({ email })
+    const existing = await findUserByEmail(email)
     if (existing) {
       return res.status(409).json({ message: 'Email is already registered.' })
     }
 
     const hashedPassword = await bcrypt.hash(password, 10)
-    const user = await User.create({
+    const user = await createUser({
       name,
       email,
       password: hashedPassword,
     })
 
-    const token = signToken(user._id.toString())
+    const token = signToken(user.id)
     res.status(201).json({ token, user: formatUser(user) })
   } catch (err) {
     next(err)
@@ -73,7 +73,7 @@ router.post('/login', async (req, res, next) => {
         .json({ message: 'Email and password are required.' })
     }
 
-    const user = await User.findOne({ email })
+    const user = await findUserByEmail(email)
     if (!user) {
       return res.status(401).json({ message: 'Invalid email or password.' })
     }
@@ -83,7 +83,7 @@ router.post('/login', async (req, res, next) => {
       return res.status(401).json({ message: 'Invalid email or password.' })
     }
 
-    const token = signToken(user._id.toString())
+    const token = signToken(user.id)
     res.status(200).json({ token, user: formatUser(user) })
   } catch (err) {
     next(err)
@@ -92,7 +92,7 @@ router.post('/login', async (req, res, next) => {
 
 router.get('/me', requireAuth, async (req, res, next) => {
   try {
-    const user = await User.findById(req.userId).select('-password')
+    const user = await findUserById(req.userId)
     if (!user) {
       return res.status(404).json({ message: 'User not found.' })
     }

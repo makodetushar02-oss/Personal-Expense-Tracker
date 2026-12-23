@@ -1,7 +1,12 @@
 import express from 'express'
-import mongoose from 'mongoose'
 import { requireAuth } from '../middleware/authMiddleware.js'
-import Budget, { BUDGET_CATEGORIES } from '../models/Budget.js'
+import {
+  BUDGET_CATEGORIES,
+  deleteBudgetById,
+  findBudgetsByUserAndMonth,
+  upsertBudget,
+} from '../models/Budget.js'
+import { isValidUuid } from '../validators/idValidator.js'
 
 const router = express.Router()
 const MONTH_PATTERN = /^\d{4}-\d{2}$/
@@ -20,9 +25,7 @@ router.get('/', async (req, res, next) => {
         ? req.query.month
         : getCurrentMonth()
 
-    const budgets = await Budget.find({ userId: req.userId, month }).sort({
-      category: 1,
-    })
+    const budgets = await findBudgetsByUserAndMonth(req.userId, month)
     res.status(200).json({ data: budgets })
   } catch (err) {
     next(err)
@@ -52,11 +55,12 @@ router.put('/', async (req, res, next) => {
         .json({ message: 'Budget limit must be at least 1 INR.' })
     }
 
-    const budget = await Budget.findOneAndUpdate(
-      { userId: req.userId, month, category },
-      { limit: Math.round(limit * 100) / 100 },
-      { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
-    )
+    const budget = await upsertBudget({
+      userId: req.userId,
+      month,
+      category,
+      limit: Math.round(limit * 100) / 100,
+    })
 
     res.status(200).json({ data: budget })
   } catch (err) {
@@ -66,14 +70,11 @@ router.put('/', async (req, res, next) => {
 
 router.delete('/:id', async (req, res, next) => {
   try {
-    if (!mongoose.isValidObjectId(req.params.id)) {
+    if (!isValidUuid(req.params.id)) {
       return res.status(400).json({ message: 'Invalid budget ID.' })
     }
 
-    const removed = await Budget.findOneAndDelete({
-      _id: req.params.id,
-      userId: req.userId,
-    })
+    const removed = await deleteBudgetById(req.params.id, req.userId)
     if (!removed) {
       return res.status(404).json({ message: 'Budget not found.' })
     }

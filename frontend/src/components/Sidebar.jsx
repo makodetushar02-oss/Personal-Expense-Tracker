@@ -4,6 +4,7 @@ import {
   BarChart3,
   LayoutDashboard,
   LogOut,
+  Repeat,
   Settings,
   Wallet,
   X,
@@ -14,6 +15,7 @@ const NAV_ITEMS = [
   { to: '/transactions', label: 'Transactions', icon: ArrowLeftRight },
   { to: '/analytics', label: 'Analytics', icon: BarChart3 },
   { to: '/budgets', label: 'Budgets', icon: Wallet },
+  { to: '/recurring', label: 'Recurring', icon: Repeat },
   { to: '/settings', label: 'Settings', icon: Settings },
 ]
 

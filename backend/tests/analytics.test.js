@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { advanceDateByFrequency } from '../models/RecurringTransaction.js'
 import { buildTransactionSummary } from '../utils/analytics.js'
+import { isValidUuid } from '../validators/idValidator.js'
+import { validateRecurringInput } from '../validators/recurringValidator.js'
 import { validateTransactionInput } from '../validators/transactionValidator.js'
 
 test('buildTransactionSummary avoids floating-point drift and computes totals', () => {
@@ -43,4 +46,37 @@ test('validateTransactionInput rejects invalid payloads and accepts valid ones',
   assert.equal(valid.data.title, 'Groceries')
   assert.equal(valid.data.amount, 450.5)
   assert.equal(valid.data.description, 'Weekly items')
+})
+
+test('isValidUuid validates UUID strings and rejects invalid IDs', () => {
+  assert.equal(isValidUuid('550e8400-e29b-41d4-a716-446655440000'), true)
+  assert.equal(isValidUuid('not-a-uuid'), false)
+  assert.equal(isValidUuid(''), false)
+  assert.equal(isValidUuid(null), false)
+})
+
+test('validateRecurringInput and advanceDateByFrequency handle recurring rules', () => {
+  const invalid = validateRecurringInput({
+    title: '',
+    amount: 0,
+    type: 'expense',
+    category: 'Salary',
+    frequency: 'hourly',
+    nextRunDate: 'invalid',
+  })
+  assert.equal(invalid.errors.length, 5)
+
+  const valid = validateRecurringInput({
+    title: 'House Rent',
+    amount: 15000,
+    type: 'expense',
+    category: 'Bills',
+    frequency: 'monthly',
+    nextRunDate: '2026-12-01',
+  })
+  assert.equal(valid.errors.length, 0)
+  assert.equal(advanceDateByFrequency('2026-12-01', 'daily'), '2026-12-02')
+  assert.equal(advanceDateByFrequency('2026-12-01', 'weekly'), '2026-12-08')
+  assert.equal(advanceDateByFrequency('2026-12-01', 'monthly'), '2027-01-01')
+  assert.equal(advanceDateByFrequency('2026-12-01', 'yearly'), '2027-12-01')
 })

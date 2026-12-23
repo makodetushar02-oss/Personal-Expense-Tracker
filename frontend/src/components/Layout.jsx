@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { Menu, Moon, Sun } from 'lucide-react'
+import NotificationBell from './NotificationBell'
 import Sidebar from './Sidebar'
 
 /**
@@ -13,6 +14,7 @@ function Layout({
   onLogout,
   theme = 'light',
   onToggleTheme,
+  notifications = [],
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
@@ -42,6 +44,7 @@ function Layout({
           </div>
 
           <div className="flex items-center gap-2">
+            <NotificationBell notifications={notifications} />
             {onToggleTheme && (
               <button
                 type="button"

@@ -1,0 +1,66 @@
+import {
+  DATE_PATTERN,
+  EXPENSE_CATEGORIES,
+  INCOME_CATEGORIES,
+} from './transactionValidator.js'
+
+export const RECURRING_FREQUENCIES = ['daily', 'weekly', 'monthly', 'yearly']
+
+/**
+ * Validates and normalizes a recurring transaction payload.
+ */
+export function validateRecurringInput(body) {
+  const errors = []
+
+  const title = typeof body?.title === 'string' ? body.title.trim() : ''
+  if (!title) {
+    errors.push('Title is required.')
+  }
+
+  const amount = Number(body?.amount)
+  if (!Number.isFinite(amount) || amount <= 0) {
+    errors.push('Amount must be a number greater than 0.')
+  }
+
+  const type = body?.type
+  if (type !== 'income' && type !== 'expense') {
+    errors.push("Type must be either 'income' or 'expense'.")
+  }
+
+  const validCategories =
+    type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES
+  const category = typeof body?.category === 'string' ? body.category.trim() : ''
+  if (!category || (type && !validCategories.includes(category))) {
+    errors.push(`Category must be one of: ${validCategories.join(', ')}.`)
+  }
+
+  const frequency =
+    typeof body?.frequency === 'string' ? body.frequency.trim().toLowerCase() : ''
+  if (!RECURRING_FREQUENCIES.includes(frequency)) {
+    errors.push(
+      `Frequency must be one of: ${RECURRING_FREQUENCIES.join(', ')}.`
+    )
+  }
+
+  const nextRunDate =
+    typeof body?.nextRunDate === 'string' ? body.nextRunDate.trim() : ''
+  if (!DATE_PATTERN.test(nextRunDate)) {
+    errors.push('Next run date is required in YYYY-MM-DD format.')
+  }
+
+  const description =
+    typeof body?.description === 'string' ? body.description.trim() : ''
+
+  return {
+    errors,
+    data: {
+      title,
+      amount: Math.round(amount * 100) / 100,
+      type,
+      category,
+      description,
+      frequency,
+      nextRunDate,
+    },
+  }
+}

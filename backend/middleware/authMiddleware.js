@@ -1,4 +1,5 @@
 import jwt from 'jsonwebtoken'
+import { isValidUuid } from '../validators/idValidator.js'
 
 /**
  * Verifies the Bearer JWT in the Authorization header and attaches `req.userId`.
@@ -19,6 +20,9 @@ export function requireAuth(req, res, next) {
 
   try {
     const decoded = jwt.verify(token, secret)
+    if (!isValidUuid(decoded.userId)) {
+      return res.status(401).json({ message: 'Invalid or expired token.' })
+    }
     req.userId = decoded.userId
     next()
   } catch {
