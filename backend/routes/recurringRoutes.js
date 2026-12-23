@@ -9,12 +9,9 @@ import {
 } from '../models/RecurringTransaction.js'
 import { isValidUuid } from '../validators/idValidator.js'
 import { validateRecurringInput } from '../validators/recurringValidator.js'
+import { getLocalDateString } from '../utils/dateUtils.js'
 
 const router = express.Router()
-
-function getTodayDate() {
-  return new Date().toISOString().slice(0, 10)
-}
 
 router.use(requireAuth)
 
@@ -46,7 +43,7 @@ router.post('/', async (req, res, next) => {
 
 router.post('/process', async (req, res, next) => {
   try {
-    const asOfDate = getTodayDate()
+    const asOfDate = getLocalDateString()
     const result = await processDueRecurring(req.userId, asOfDate)
     res.status(200).json({ data: result })
   } catch (err) {

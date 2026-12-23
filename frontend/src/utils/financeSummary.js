@@ -1,12 +1,12 @@
+import { getLocalMonthString } from './dateUtils.js'
+
 /**
  * Calculates total income, total expenses, available balance, and
  * current-month savings from a list of transactions.
  * Sums in paise (integer) to avoid floating-point rounding errors.
  */
 export function calculateSummary(transactions, referenceDate = new Date()) {
-  const currentMonthPrefix = `${referenceDate.getFullYear()}-${String(
-    referenceDate.getMonth() + 1
-  ).padStart(2, '0')}`
+  const currentMonthPrefix = getLocalMonthString(referenceDate)
 
   let totalIncomePaise = 0
   let totalExpensesPaise = 0

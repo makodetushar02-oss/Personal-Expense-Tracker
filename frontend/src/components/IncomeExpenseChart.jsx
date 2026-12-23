@@ -23,7 +23,7 @@ function IncomeExpenseChart({ transactions }) {
   const data = buildIncomeVsExpenseData(transactions)
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+    <div className="os-card rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-white/8 dark:bg-[#12151e]">
       <div className="mb-4">
         <h3 className="text-lg font-semibold text-slate-900">
           Income vs. Expenses

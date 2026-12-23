@@ -5,6 +5,12 @@ import {
   buildPeriodSpending,
 } from '../src/utils/analyticsCalculations.js'
 import { calculateBudgetUtilization } from '../src/utils/budgetCalculations.js'
+import {
+  getLocalDateString,
+  getLocalMonthString,
+  getWeekStartDate,
+  isValidCalendarDate,
+} from '../src/utils/dateUtils.js'
 import { calculateSummary } from '../src/utils/financeSummary.js'
 
 const SAMPLE = [
@@ -47,4 +53,13 @@ test('calculateBudgetUtilization flags warning at 80%+ and exceeded at 100%+', (
   const result = calculateBudgetUtilization(budgets, SAMPLE, '2026-12')
   assert.equal(result[0].status, 'warning')
   assert.equal(result[1].status, 'exceeded')
+})
+
+test('dateUtils handles local dates, week boundaries, and leap-year validation', () => {
+  const localLateNight = new Date(2026, 11, 23, 23, 59, 0)
+  assert.equal(getLocalDateString(localLateNight), '2026-12-23')
+  assert.equal(getLocalMonthString(localLateNight), '2026-12')
+  assert.equal(getWeekStartDate('2026-12-23'), '2026-12-21')
+  assert.equal(isValidCalendarDate('2024-02-29'), true)
+  assert.equal(isValidCalendarDate('2026-02-29'), false)
 })

@@ -9,10 +9,14 @@ export function notFound(req, res) {
 
 /**
  * Centralized Express error-handling middleware.
+ * Avoids leaking internal server/database error messages on 5xx responses.
  */
 export function errorHandler(err, _req, res, _next) {
   const statusCode = err.statusCode || 500
-  res.status(statusCode).json({
-    message: err.message || 'Internal server error.',
-  })
+  const message =
+    statusCode >= 500
+      ? 'Internal server error.'
+      : err.message || 'Request failed.'
+
+  res.status(statusCode).json({ message })
 }

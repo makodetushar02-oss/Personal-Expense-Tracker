@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 import { Menu, Moon, Sun } from 'lucide-react'
 import NotificationBell from './NotificationBell'
 import Sidebar from './Sidebar'
@@ -17,9 +17,19 @@ function Layout({
   notifications = [],
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const location = useLocation()
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="relative flex min-h-screen overflow-x-hidden bg-slate-50 text-slate-900 dark:bg-[#090b10] dark:text-slate-100">
+      {/* Subtle OS-style ambient glow in dark mode */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 hidden overflow-hidden dark:block"
+      >
+        <div className="os-orb absolute -left-24 -top-24 h-96 w-96 rounded-full bg-indigo-600/12 blur-3xl" />
+        <div className="os-orb absolute right-0 top-1/3 h-80 w-80 rounded-full bg-emerald-500/10 blur-3xl" />
+      </div>
+
       <Sidebar
         isOpen={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
@@ -27,8 +37,8 @@ function Layout({
         onLogout={onLogout}
       />
 
-      <div className="flex flex-1 flex-col min-w-0">
-        <header className="flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8 dark:border-slate-800 dark:bg-slate-900">
+      <div className="relative z-10 flex flex-1 flex-col min-w-0">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white/85 px-4 backdrop-blur-md sm:px-6 lg:px-8 dark:border-white/8 dark:bg-[#12151e]/85">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -76,11 +86,13 @@ function Layout({
               </div>
             )}
             {isLoading ? (
-              <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+              <div className="os-enter rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 dark:border-white/8 dark:bg-[#12151e] dark:text-slate-400">
                 Loading transactions...
               </div>
             ) : (
-              <Outlet />
+              <div key={location.pathname} className="os-enter">
+                <Outlet />
+              </div>
             )}
           </div>
         </main>

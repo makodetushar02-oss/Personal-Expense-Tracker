@@ -1,4 +1,7 @@
 import { getPool, query } from '../config/db.js'
+import { advanceDateByFrequency } from '../utils/dateUtils.js'
+
+export { advanceDateByFrequency }
 
 const MAX_CATCHUP_RUNS = 24
 
@@ -18,26 +21,6 @@ function formatRecurringRow(row) {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   }
-}
-
-/**
- * Computes the next YYYY-MM-DD date after advancing by one frequency period.
- */
-export function advanceDateByFrequency(dateStr, frequency) {
-  const [year, month, day] = dateStr.split('-').map(Number)
-  const date = new Date(Date.UTC(year, month - 1, day))
-
-  if (frequency === 'daily') {
-    date.setUTCDate(date.getUTCDate() + 1)
-  } else if (frequency === 'weekly') {
-    date.setUTCDate(date.getUTCDate() + 7)
-  } else if (frequency === 'monthly') {
-    date.setUTCMonth(date.getUTCMonth() + 1)
-  } else if (frequency === 'yearly') {
-    date.setUTCFullYear(date.getUTCFullYear() + 1)
-  }
-
-  return date.toISOString().slice(0, 10)
 }
 
 export async function findRecurringByUser(userId) {
@@ -117,8 +100,14 @@ export async function processDueRecurring(userId, asOfDate) {
 
       while (currentRunDate <= asOfDate && runs < MAX_CATCHUP_RUNS) {
         const { rows: txRows } = await client.query(
-          `INSERT INTO transactions (user_id, title, amount, type, category, description, date)
-           VALUES ($1, $2, $3, $4, $5, $6, $7)
+          `INSERT INTO transactions (
+             user_id, title, amount, type, category, description, date,
+             recurring_rule_id, recurring_occurrence_date
+           )
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+           ON CONFLICT (recurring_rule_id, recurring_occurrence_date)
+           WHERE recurring_rule_id IS NOT NULL
+           DO NOTHING
            RETURNING id, user_id, title, amount, type, category, description, date, created_at, updated_at`,
           [
             userId,
@@ -128,22 +117,26 @@ export async function processDueRecurring(userId, asOfDate) {
             rule.category,
             rule.description || `Recurring (${rule.frequency})`,
             currentRunDate,
+            rule.id,
+            currentRunDate,
           ]
         )
 
-        const tx = txRows[0]
-        createdTransactions.push({
-          id: tx.id,
-          userId: tx.user_id,
-          title: tx.title,
-          amount: Number(tx.amount),
-          type: tx.type,
-          category: tx.category,
-          description: tx.description,
-          date: tx.date,
-          createdAt: tx.created_at,
-          updatedAt: tx.updated_at,
-        })
+        if (txRows.length > 0) {
+          const tx = txRows[0]
+          createdTransactions.push({
+            id: tx.id,
+            userId: tx.user_id,
+            title: tx.title,
+            amount: Number(tx.amount),
+            type: tx.type,
+            category: tx.category,
+            description: tx.description,
+            date: tx.date,
+            createdAt: tx.created_at,
+            updatedAt: tx.updated_at,
+          })
+        }
 
         currentRunDate = advanceDateByFrequency(currentRunDate, rule.frequency)
         runs += 1

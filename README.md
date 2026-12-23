@@ -39,10 +39,21 @@ personal-expense-tracker/
    ```env
    PORT=5000
    CLIENT_ORIGIN=http://localhost:5173
+   TRUST_PROXY_HOPS=0
    DATABASE_URL=postgresql://postgres:your_password@localhost:5432/expense_tracker
    PGSSL=false
    JWT_SECRET=your_long_random_secret
+   JWT_ACCESS_TTL=10m
+   BCRYPT_ROUNDS=12
+   OTP_SECRET=another_long_random_secret
+   SMTP_HOST=smtp.example.com
+   SMTP_PORT=587
+   SMTP_SECURE=false
+   SMTP_USER=your_smtp_username
+   SMTP_PASSWORD=your_smtp_password
+   AUTH_EMAIL_FROM=Personal Expense Tracker <no-reply@example.com>
    ```
+   Configure SMTP credentials for your email provider and use separate, randomly generated `JWT_SECRET` and `OTP_SECRET` values of at least 32 characters. Authentication codes are emailed, expire after 10 minutes, and are limited to five verification attempts. Access tokens stay in memory; rotating refresh tokens use HttpOnly cookies.
 3. Start the API server:
    ```bash
    npm run dev
@@ -72,8 +83,16 @@ personal-expense-tracker/
 ## API Endpoints
 
 - `GET /api/health` — API health check
-- `POST /api/auth/register` — Register a new user
-- `POST /api/auth/login` — Login and receive JWT
+- `POST /api/auth/register` — Start registration and email verification
+- `POST /api/auth/login` — Verify the password and email a sign-in code
+- `POST /api/auth/verify-otp` — Verify a six-digit code and start a session
+- `GET /api/auth/csrf-token` — Get a CSRF token for session-cookie requests
+- `POST /api/auth/refresh` — Rotate the refresh token and issue a new access token
+- `POST /api/auth/logout` — Revoke the current session
+- `POST /api/auth/logout-all` — Revoke all sessions for the authenticated account
+- `POST /api/auth/change-password` — Change the authenticated account password
+- `POST /api/auth/forgot-password` — Email a short-lived reset token when the account exists
+- `POST /api/auth/reset-password` — Set a new password with a reset token
 - `GET /api/auth/me` — Get current authenticated user
 - `GET /api/transactions` — List user's transactions
 - `GET /api/transactions/summary` — Financial totals, monthly summaries & category share
@@ -87,5 +106,6 @@ personal-expense-tracker/
 ## Deployment Guide
 
 1. **Database (PostgreSQL):** Provision a managed PostgreSQL instance (e.g., Neon, Supabase, or Render PostgreSQL) and copy the `DATABASE_URL`.
-2. **Backend (Render):** Create a new Web Service pointing to `backend/`, set Build Command `npm install`, Start Command `npm start`, and add `DATABASE_URL`, `PGSSL=true`, `JWT_SECRET`, and `CLIENT_ORIGIN` (your Vercel URL) in Render Environment Variables.
+2. **Backend (Render):** Create a new Web Service pointing to `backend/`, set Build Command `npm install`, Start Command `npm start`, and add `NODE_ENV=production`, `DATABASE_URL`, `PGSSL=true`, `JWT_SECRET`, and `CLIENT_ORIGIN` (your Vercel URL) in Render Environment Variables.
+   Also set `OTP_SECRET` and your SMTP settings. Set `TRUST_PROXY_HOPS=1` when deployed behind Render's single trusted proxy; leave it at `0` for direct/local connections. The Vercel origin must be allowed by `CLIENT_ORIGIN` for credentialed requests and CSRF validation.
 3. **Frontend (Vercel):** Import the repo, set Root Directory to `frontend`, Framework Preset to `Vite`, and add `VITE_API_URL` pointing to your Render service URL (`https://<your-api>.onrender.com/api`).

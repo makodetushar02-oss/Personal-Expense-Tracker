@@ -1,11 +1,43 @@
-import { Download, Moon, Sun, User } from 'lucide-react'
+import { useState } from 'react'
+import { Download, KeyRound, LogOut, Moon, Sun, User } from 'lucide-react'
+import { changePassword } from '../services/auth.service'
 import { exportTransactionsToCsv } from '../utils/exportCsv'
 
 /**
  * Settings page for currency info (INR), user profile, theme preference,
- * and CSV data export.
+ * security/session controls, and CSV data export.
  */
-function Settings({ user, theme, onToggleTheme, transactions }) {
+function Settings({ user, theme, onToggleTheme, transactions, onLogoutAll }) {
+  const [currentPassword, setCurrentPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [pwError, setPwError] = useState('')
+  const [pwSuccess, setPwSuccess] = useState('')
+  const [isUpdatingPw, setIsUpdatingPw] = useState(false)
+
+  async function handleChangePassword(e) {
+    e.preventDefault()
+    setPwError('')
+    setPwSuccess('')
+
+    if (!currentPassword || newPassword.length < 8) {
+      setPwError(
+        'Enter your current password and a new password of at least 8 characters.'
+      )
+      return
+    }
+
+    try {
+      setIsUpdatingPw(true)
+      const res = await changePassword({ currentPassword, newPassword })
+      setCurrentPassword('')
+      setNewPassword('')
+      setPwSuccess(res.message || 'Password updated successfully.')
+    } catch (err) {
+      setPwError(err.message || 'Failed to update password.')
+    } finally {
+      setIsUpdatingPw(false)
+    }
+  }
   return (
     <div className="space-y-6">
       <div>
@@ -112,6 +144,82 @@ function Settings({ user, theme, onToggleTheme, transactions }) {
               <span>Export CSV</span>
             </button>
           </div>
+        </section>
+
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 space-y-4 md:col-span-2">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="rounded-xl bg-indigo-50 p-2.5 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
+                <KeyRound className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-slate-900 dark:text-slate-100">
+                  Security & Active Sessions
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Change your password or revoke all signed-in devices
+                </p>
+              </div>
+            </div>
+
+            {onLogoutAll && (
+              <button
+                type="button"
+                onClick={onLogoutAll}
+                className="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
+              >
+                <LogOut className="h-4 w-4" />
+                <span>Sign Out All Devices</span>
+              </button>
+            )}
+          </div>
+
+          {pwError && (
+            <div
+              role="alert"
+              className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700"
+            >
+              {pwError}
+            </div>
+          )}
+
+          {pwSuccess && (
+            <div
+              role="status"
+              className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-700"
+            >
+              {pwSuccess}
+            </div>
+          )}
+
+          <form
+            onSubmit={handleChangePassword}
+            className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+          >
+            <input
+              type="password"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              placeholder="Current password"
+              aria-label="Current password"
+              className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+            />
+            <input
+              type="password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="New password (8+ chars)"
+              aria-label="New password"
+              className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+            />
+            <button
+              type="submit"
+              disabled={isUpdatingPw}
+              className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+            >
+              {isUpdatingPw ? 'Updating...' : 'Update Password'}
+            </button>
+          </form>
         </section>
       </div>
     </div>

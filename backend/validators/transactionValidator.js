@@ -1,3 +1,5 @@
+import { DATE_PATTERN, isValidCalendarDate } from '../utils/dateUtils.js'
+
 export const EXPENSE_CATEGORIES = [
   'Food',
   'Transport',
@@ -11,7 +13,7 @@ export const EXPENSE_CATEGORIES = [
 
 export const INCOME_CATEGORIES = ['Salary', 'Freelance', 'Business', 'Gift', 'Other']
 
-export const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
+export { DATE_PATTERN }
 
 /**
  * Validates and normalizes an incoming transaction payload.
@@ -45,8 +47,8 @@ export function validateTransactionInput(body) {
   }
 
   const date = typeof body?.date === 'string' ? body.date.trim() : ''
-  if (!DATE_PATTERN.test(date)) {
-    errors.push('Date is required in YYYY-MM-DD format.')
+  if (!isValidCalendarDate(date)) {
+    errors.push('Date must be a valid calendar date in YYYY-MM-DD format.')
   }
 
   const description =

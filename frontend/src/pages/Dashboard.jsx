@@ -57,7 +57,7 @@ function Dashboard({ transactions }) {
         aria-label="Financial summary"
         className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
-        {cards.map((card) => (
+        {cards.map((card, index) => (
           <SummaryCard
             key={card.title}
             title={card.title}
@@ -65,25 +65,28 @@ function Dashboard({ transactions }) {
             subtitle={card.subtitle}
             icon={card.icon}
             variant={card.variant}
+            className={`os-enter os-stagger-${index + 1}`}
           />
         ))}
       </section>
 
       <section
         aria-label="Financial charts"
-        className="grid grid-cols-1 gap-6 lg:grid-cols-2"
+        className="os-enter os-stagger-5 grid grid-cols-1 gap-6 lg:grid-cols-2"
       >
         <IncomeExpenseChart transactions={transactions} />
         <CategorySpendingChart transactions={transactions} />
       </section>
 
-      <TransactionTable
-        transactions={transactions}
-        title="Recent Transactions"
-        showFilters={false}
-        showActions={false}
-        limit={5}
-      />
+      <div className="os-enter os-stagger-6">
+        <TransactionTable
+          transactions={transactions}
+          title="Recent Transactions"
+          showFilters={false}
+          showActions={false}
+          limit={5}
+        />
+      </div>
     </div>
   )
 }

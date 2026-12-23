@@ -1,17 +1,23 @@
 const API_BASE_URL =
   import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
-const TOKEN_STORAGE_KEY = 'expense_tracker_token'
+let accessToken = null
+let csrfToken = null
+let refreshPromise = null
 
-export function getAuthToken() {
-  return localStorage.getItem(TOKEN_STORAGE_KEY)
-}
-
-export function setAuthToken(token) {
-  localStorage.setItem(TOKEN_STORAGE_KEY, token)
+export function setAuthSession(session) {
+  accessToken = session.accessToken
+  csrfToken = session.csrfToken
+  if (typeof window !== 'undefined') {
+    window.localStorage.removeItem('expense_tracker_token')
+  }
 }
 
 export function clearAuthToken() {
-  localStorage.removeItem(TOKEN_STORAGE_KEY)
+  accessToken = null
+  csrfToken = null
+  if (typeof window !== 'undefined') {
+    window.localStorage.removeItem('expense_tracker_token')
+  }
 }
 
 function normalizeTransaction(tx) {
@@ -21,26 +27,99 @@ function normalizeTransaction(tx) {
   }
 }
 
-async function request(path, options = {}) {
-  const token = getAuthToken()
+async function sendRequest(path, options = {}, token = accessToken) {
+  const method = (options.method || 'GET').toUpperCase()
+  const { headers: customHeaders = {}, ...fetchOptions } = options
+  const headers = {
+    'Content-Type': 'application/json',
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(csrfToken && !['GET', 'HEAD', 'OPTIONS'].includes(method)
+      ? { 'x-csrf-token': csrfToken }
+      : {}),
+    ...customHeaders,
+  }
   const response = await fetch(`${API_BASE_URL}${path}`, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...options.headers,
-    },
-    ...options,
+    ...fetchOptions,
+    method,
+    credentials: 'include',
+    headers,
   })
 
   const payload = await response.json().catch(() => ({}))
+  return { response, payload }
+}
+
+function getRequestError(response, payload) {
   if (!response.ok) {
     const details = Array.isArray(payload.errors)
       ? payload.errors.join(' ')
       : payload.message
-    throw new Error(details || `Request failed (${response.status})`)
+    return new Error(details || `Request failed (${response.status})`)
+  }
+  return null
+}
+
+async function request(path, options = {}) {
+  let result = await sendRequest(path, options)
+  const excludedPaths = [
+    '/auth/csrf-token',
+    '/auth/login',
+    '/auth/register',
+    '/auth/verify-otp',
+    '/auth/refresh',
+  ]
+
+  if (
+    result.response.status === 401 &&
+    accessToken &&
+    !excludedPaths.includes(path)
+  ) {
+    await refreshSession()
+    result = await sendRequest(path, options)
   }
 
-  return payload
+  const error = getRequestError(result.response, result.payload)
+  if (error) throw error
+  if (result.payload.accessToken && result.payload.csrfToken) {
+    setAuthSession(result.payload)
+  }
+  return result.payload
+}
+
+async function performSessionRefresh() {
+  if (!csrfToken) {
+    const csrfResult = await sendRequest(
+      '/auth/csrf-token',
+      { method: 'GET' },
+      null
+    )
+    const csrfError = getRequestError(csrfResult.response, csrfResult.payload)
+    if (csrfError) throw csrfError
+    csrfToken = csrfResult.payload.csrfToken
+  }
+
+  const result = await sendRequest(
+    '/auth/refresh',
+    { method: 'POST', body: JSON.stringify({}) },
+    null
+  )
+  const error = getRequestError(result.response, result.payload)
+  if (error) {
+    clearAuthToken()
+    throw error
+  }
+
+  setAuthSession(result.payload)
+  return result.payload
+}
+
+export function refreshSession() {
+  if (!refreshPromise) {
+    refreshPromise = performSessionRefresh().finally(() => {
+      refreshPromise = null
+    })
+  }
+  return refreshPromise
 }
 
 export async function registerUser(credentials) {
@@ -54,6 +133,20 @@ export async function loginUser(credentials) {
   return request('/auth/login', {
     method: 'POST',
     body: JSON.stringify(credentials),
+  })
+}
+
+export async function verifyOtp({ challengeId, code }) {
+  return request('/auth/verify-otp', {
+    method: 'POST',
+    body: JSON.stringify({ challengeId, code }),
+  })
+}
+
+export async function logoutUser() {
+  return request('/auth/logout', {
+    method: 'POST',
+    body: JSON.stringify({}),
   })
 }
 

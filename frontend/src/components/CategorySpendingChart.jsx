@@ -25,16 +25,24 @@ const CATEGORY_COLORS = [
  */
 function CategorySpendingChart({ transactions }) {
   const data = buildCategorySpendingData(transactions)
+  const totalSpent = data.reduce((sum, item) => sum + item.amount, 0)
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-      <div className="mb-4">
-        <h3 className="text-lg font-semibold text-slate-900">
-          Category Spending
-        </h3>
-        <p className="text-xs text-slate-500">
-          Breakdown of expenses by category
-        </p>
+    <div className="os-card rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-white/8 dark:bg-[#12151e]">
+      <div className="mb-4 flex items-center justify-between gap-2">
+        <div>
+          <h3 className="text-lg font-semibold text-slate-900">
+            Category Spending
+          </h3>
+          <p className="text-xs text-slate-500">
+            Breakdown of expenses by category
+          </p>
+        </div>
+        {data.length > 0 && (
+          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 dark:bg-white/5 dark:text-slate-200">
+            {formatINR(totalSpent)}
+          </span>
+        )}
       </div>
 
       {data.length === 0 ? (

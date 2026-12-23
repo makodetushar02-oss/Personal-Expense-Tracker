@@ -7,23 +7,18 @@ import {
   upsertBudget,
 } from '../models/Budget.js'
 import { isValidUuid } from '../validators/idValidator.js'
+import { getLocalMonthString, isValidYearMonth } from '../utils/dateUtils.js'
 
 const router = express.Router()
-const MONTH_PATTERN = /^\d{4}-\d{2}$/
-
-function getCurrentMonth() {
-  const now = new Date()
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
-}
 
 router.use(requireAuth)
 
 router.get('/', async (req, res, next) => {
   try {
     const month =
-      typeof req.query.month === 'string' && MONTH_PATTERN.test(req.query.month)
+      typeof req.query.month === 'string' && isValidYearMonth(req.query.month)
         ? req.query.month
-        : getCurrentMonth()
+        : getLocalMonthString()
 
     const budgets = await findBudgetsByUserAndMonth(req.userId, month)
     res.status(200).json({ data: budgets })
@@ -39,10 +34,10 @@ router.put('/', async (req, res, next) => {
       typeof req.body?.category === 'string' ? req.body.category.trim() : ''
     const limit = Number(req.body?.limit)
 
-    if (!MONTH_PATTERN.test(month)) {
+    if (!isValidYearMonth(month)) {
       return res
         .status(400)
-        .json({ message: 'Month is required in YYYY-MM format.' })
+        .json({ message: 'Month must be a valid calendar month in YYYY-MM format.' })
     }
     if (!BUDGET_CATEGORIES.includes(category)) {
       return res.status(400).json({

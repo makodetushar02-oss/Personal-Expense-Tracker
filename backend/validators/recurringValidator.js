@@ -1,5 +1,5 @@
+import { isValidCalendarDate } from '../utils/dateUtils.js'
 import {
-  DATE_PATTERN,
   EXPENSE_CATEGORIES,
   INCOME_CATEGORIES,
 } from './transactionValidator.js'
@@ -44,8 +44,10 @@ export function validateRecurringInput(body) {
 
   const nextRunDate =
     typeof body?.nextRunDate === 'string' ? body.nextRunDate.trim() : ''
-  if (!DATE_PATTERN.test(nextRunDate)) {
-    errors.push('Next run date is required in YYYY-MM-DD format.')
+  if (!isValidCalendarDate(nextRunDate)) {
+    errors.push(
+      'Next run date must be a valid calendar date in YYYY-MM-DD format.'
+    )
   }
 
   const description =

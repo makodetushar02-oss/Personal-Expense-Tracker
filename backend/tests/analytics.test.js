@@ -2,6 +2,13 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { advanceDateByFrequency } from '../models/RecurringTransaction.js'
 import { buildTransactionSummary } from '../utils/analytics.js'
+import {
+  getLocalDateString,
+  getLocalMonthString,
+  isLeapYear,
+  isValidCalendarDate,
+  isValidYearMonth,
+} from '../utils/dateUtils.js'
 import { isValidUuid } from '../validators/idValidator.js'
 import { validateRecurringInput } from '../validators/recurringValidator.js'
 import { validateTransactionInput } from '../validators/transactionValidator.js'
@@ -79,4 +86,37 @@ test('validateRecurringInput and advanceDateByFrequency handle recurring rules',
   assert.equal(advanceDateByFrequency('2026-12-01', 'weekly'), '2026-12-08')
   assert.equal(advanceDateByFrequency('2026-12-01', 'monthly'), '2027-01-01')
   assert.equal(advanceDateByFrequency('2026-12-01', 'yearly'), '2027-12-01')
+})
+
+test('dateUtils validates real calendar dates, leap years, and month-end clamping', () => {
+  assert.equal(isLeapYear(2024), true)
+  assert.equal(isLeapYear(2025), false)
+  assert.equal(isLeapYear(2000), true)
+  assert.equal(isLeapYear(1900), false)
+
+  assert.equal(isValidCalendarDate('2024-02-29'), true)
+  assert.equal(isValidCalendarDate('2025-02-29'), false)
+  assert.equal(isValidCalendarDate('2026-04-31'), false)
+  assert.equal(isValidCalendarDate('2026-13-01'), false)
+  assert.equal(isValidYearMonth('2026-12'), true)
+  assert.equal(isValidYearMonth('2026-13'), false)
+
+  // Month-end and leap-year recurring clamping
+  assert.equal(advanceDateByFrequency('2026-01-31', 'monthly'), '2026-02-28')
+  assert.equal(advanceDateByFrequency('2024-01-31', 'monthly'), '2024-02-29')
+  assert.equal(advanceDateByFrequency('2024-02-29', 'yearly'), '2025-02-28')
+
+  // Reject impossible calendar dates in transaction validator
+  const impossibleDate = validateTransactionInput({
+    title: 'Rent',
+    amount: 1000,
+    type: 'expense',
+    category: 'Bills',
+    date: '2025-02-29',
+  })
+  assert.equal(impossibleDate.errors.length, 1)
+
+  const sampleLocal = new Date(2026, 11, 23, 23, 55, 0)
+  assert.equal(getLocalDateString(sampleLocal), '2026-12-23')
+  assert.equal(getLocalMonthString(sampleLocal), '2026-12')
 })

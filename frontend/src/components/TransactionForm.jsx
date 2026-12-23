@@ -1,14 +1,7 @@
 import { useState } from 'react'
 import { PlusCircle, Save, X } from 'lucide-react'
 import { getCategoriesByType } from '../data/categories'
-
-function getTodayDateString() {
-  const now = new Date()
-  const year = now.getFullYear()
-  const month = String(now.getMonth() + 1).padStart(2, '0')
-  const day = String(now.getDate()).padStart(2, '0')
-  return `${year}-${month}-${day}`
-}
+import { getLocalDateString, isValidCalendarDate } from '../utils/dateUtils'
 
 /**
  * Controlled form for adding a new transaction or editing an existing one.
@@ -31,7 +24,7 @@ function TransactionForm({
     editingTransaction?.category || getCategoriesByType('expense')[0]
   )
   const [date, setDate] = useState(
-    editingTransaction?.date || getTodayDateString()
+    editingTransaction?.date || getLocalDateString()
   )
   const [description, setDescription] = useState(
     editingTransaction?.description || ''
@@ -61,8 +54,8 @@ function TransactionForm({
       setError('Please enter a valid amount greater than 0.')
       return
     }
-    if (!date) {
-      setError('Please select a date.')
+    if (!isValidCalendarDate(date)) {
+      setError('Please select a valid calendar date.')
       return
     }
 

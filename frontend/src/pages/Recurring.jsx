@@ -8,6 +8,7 @@ import {
   toggleRecurringTransaction,
 } from '../utils/api'
 import { formatINR } from '../utils/formatCurrency'
+import { getLocalDateString } from '../utils/dateUtils'
 
 const FREQUENCIES = [
   { value: 'daily', label: 'Daily' },
@@ -15,10 +16,6 @@ const FREQUENCIES = [
   { value: 'monthly', label: 'Monthly' },
   { value: 'yearly', label: 'Yearly' },
 ]
-
-function getTodayDate() {
-  return new Date().toISOString().slice(0, 10)
-}
 
 /**
  * Recurring Transactions page for scheduling automated income and expenses
@@ -30,7 +27,7 @@ function Recurring({ rules, setRules, onTransactionsCreated }) {
   const [type, setType] = useState('expense')
   const [category, setCategory] = useState(EXPENSE_CATEGORIES[0])
   const [frequency, setFrequency] = useState('monthly')
-  const [nextRunDate, setNextRunDate] = useState(getTodayDate)
+  const [nextRunDate, setNextRunDate] = useState(() => getLocalDateString())
   const [description, setDescription] = useState('')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')

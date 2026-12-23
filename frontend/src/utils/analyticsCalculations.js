@@ -1,14 +1,8 @@
-function getWeekKey(dateStr) {
-  const [year, month, day] = dateStr.split('-').map(Number)
-  const date = new Date(Date.UTC(year, month - 1, day))
-  const dayOfWeek = date.getUTCDay() || 7
-  date.setUTCDate(date.getUTCDate() - dayOfWeek + 1)
-  return date.toISOString().slice(0, 10)
-}
+import { getWeekStartDate } from './dateUtils.js'
 
 function getPeriodKey(dateStr, period) {
   if (period === 'daily') return dateStr
-  if (period === 'weekly') return `Wk ${getWeekKey(dateStr)}`
+  if (period === 'weekly') return `Wk ${getWeekStartDate(dateStr)}`
   if (period === 'monthly') return dateStr.slice(0, 7)
   if (period === 'yearly') return dateStr.slice(0, 4)
   return dateStr

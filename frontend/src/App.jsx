@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
+import ProtectedRoute from './components/ProtectedRoute'
+import { useAuth } from './hooks/useAuth'
 import Analytics from './pages/Analytics'
 import AuthPage from './pages/AuthPage'
 import Budgets from './pages/Budgets'
@@ -9,24 +11,19 @@ import Recurring from './pages/Recurring'
 import Settings from './pages/Settings'
 import Transactions from './pages/Transactions'
 import {
-  clearAuthToken,
   createTransaction,
   deleteTransaction,
   fetchBudgets,
-  fetchCurrentUser,
   fetchRecurringTransactions,
   fetchTransactions,
-  getAuthToken,
-  setAuthToken,
   updateTransaction,
-} from './utils/api'
+} from './services/api'
 import { calculateBudgetUtilization } from './utils/budgetCalculations'
+import { getLocalDateString, getLocalMonthString } from './utils/dateUtils'
 
 function App() {
-  const [user, setUser] = useState(null)
-  const [isCheckingAuth, setIsCheckingAuth] = useState(() =>
-    Boolean(getAuthToken())
-  )
+  const { user, isCheckingAuth, applyAuthSession, logout, logoutAll } =
+    useAuth()
   const [transactions, setTransactions] = useState([])
   const [budgets, setBudgets] = useState([])
   const [recurringRules, setRecurringRules] = useState([])
@@ -35,11 +32,8 @@ function App() {
   const [theme, setTheme] = useState(
     () => localStorage.getItem('expense_tracker_theme') || 'light'
   )
-  const [currentMonth] = useState(() => {
-    const now = new Date()
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
-  })
-  const [todayDate] = useState(() => new Date().toISOString().slice(0, 10))
+  const [currentMonth] = useState(() => getLocalMonthString())
+  const [todayDate] = useState(() => getLocalDateString())
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
@@ -51,35 +45,10 @@ function App() {
   }
 
   useEffect(() => {
-    const token = getAuthToken()
-    if (!token) return
-
-    let isMounted = true
-    async function restoreSession() {
-      try {
-        const { user: currentUser } = await fetchCurrentUser()
-        if (isMounted) setUser(currentUser)
-      } catch {
-        clearAuthToken()
-      } finally {
-        if (isMounted) setIsCheckingAuth(false)
-      }
-    }
-
-    restoreSession()
-    return () => {
-      isMounted = false
-    }
-  }, [])
-
-  useEffect(() => {
     if (!user) return
 
     let isMounted = true
-    const now = new Date()
-    const currentMonth = `${now.getFullYear()}-${String(
-      now.getMonth() + 1
-    ).padStart(2, '0')}`
+    const activeMonth = getLocalMonthString()
 
     async function loadAppData() {
       try {
@@ -87,7 +56,7 @@ function App() {
         const [txResult, budgetResult, recurringResult] =
           await Promise.allSettled([
             fetchTransactions(),
-            fetchBudgets(currentMonth),
+            fetchBudgets(activeMonth),
             fetchRecurringTransactions(),
           ])
 
@@ -99,7 +68,7 @@ function App() {
         } else {
           setApiError(
             txResult.reason?.message ||
-              'Could not load transactions from the backend.'
+              'Unable to reach backend API. Check that Express and PostgreSQL are running.'
           )
         }
 
@@ -120,19 +89,33 @@ function App() {
     }
   }, [user])
 
-  function handleAuthSuccess({ token, user: loggedInUser }) {
-    setAuthToken(token)
-    setUser(loggedInUser)
+  function handleAuthSuccess(session) {
+    applyAuthSession(session)
     setApiError('')
   }
 
-  function handleLogout() {
-    clearAuthToken()
-    setUser(null)
-    setTransactions([])
-    setBudgets([])
-    setRecurringRules([])
-    setApiError('')
+  async function handleLogout() {
+    try {
+      await logout()
+      setTransactions([])
+      setBudgets([])
+      setRecurringRules([])
+      setApiError('')
+    } catch (error) {
+      setApiError(error.message || 'Could not end the server session.')
+    }
+  }
+
+  async function handleLogoutAll() {
+    try {
+      await logoutAll()
+      setTransactions([])
+      setBudgets([])
+      setRecurringRules([])
+      setApiError('')
+    } catch (error) {
+      setApiError(error.message || 'Could not revoke all sessions.')
+    }
   }
 
   function handleRecurringTransactionsCreated(createdList) {
@@ -168,7 +151,7 @@ function App() {
 
   if (isCheckingAuth) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm text-slate-500">
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm text-slate-500 dark:bg-[#090b10] dark:text-slate-400">
         Checking session...
       </div>
     )
@@ -221,7 +204,7 @@ function App() {
 
         <Route
           element={
-            user ? (
+            <ProtectedRoute>
               <Layout
                 isLoading={isLoading}
                 apiError={apiError}
@@ -231,9 +214,7 @@ function App() {
                 onToggleTheme={handleToggleTheme}
                 notifications={notifications}
               />
-            ) : (
-              <Navigate to="/auth" replace />
-            )
+            </ProtectedRoute>
           }
         >
           <Route
@@ -277,6 +258,7 @@ function App() {
                 theme={theme}
                 onToggleTheme={handleToggleTheme}
                 transactions={transactions}
+                onLogoutAll={handleLogoutAll}
               />
             }
           />

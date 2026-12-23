@@ -1,3 +1,254 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* ==========================================================================
+   OS-Inspired Entrance & Micro-Interaction Animations
+   ========================================================================== */
+
+@keyframes osEnterUp {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes osFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes osOrbFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -14px, 0) scale(1.04);
+  }
+}
+
+.os-enter {
+  animation: osEnterUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.os-fade {
+  animation: osFadeIn 0.4s ease-out both;
+}
+
+.os-stagger-1 {
+  animation-delay: 40ms;
+}
+.os-stagger-2 {
+  animation-delay: 90ms;
+}
+.os-stagger-3 {
+  animation-delay: 140ms;
+}
+.os-stagger-4 {
+  animation-delay: 190ms;
+}
+.os-stagger-5 {
+  animation-delay: 240ms;
+}
+.os-stagger-6 {
+  animation-delay: 290ms;
+}
+
+.os-orb {
+  animation: osOrbFloat 14s ease-in-out infinite;
+}
+
+.os-card {
+  transition:
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    background-color 220ms ease;
+}
+
+.os-card:hover {
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .os-enter,
+  .os-fade,
+  .os-orb {
+    animation: none !important;
+  }
+  .os-card {
+    transition: none !important;
+  }
+  .os-card:hover {
+    transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   Unified Dark Mode Surface, Text, Form & Chart Overrides
+   Ensures zero light patches remain across all pages, tables, and inputs.
+   ========================================================================== */
+
+.dark {
+  color-scheme: dark;
+}
+
+.dark body {
+  background-color: #090b10;
+  color: #e2e8f0;
+}
+
+/* Surfaces */
+.dark .bg-white {
+  background-color: #12151e;
+}
+
+.dark .bg-slate-50,
+.dark .bg-slate-50\/70 {
+  background-color: #0d1017;
+}
+
+.dark .bg-slate-100 {
+  background-color: #181c28;
+}
+
+.dark .hover\:bg-slate-50:hover {
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+.dark .hover\:bg-slate-100:hover {
+  background-color: rgba(255, 255, 255, 0.07);
+}
+
+/* Borders & Dividers */
+.dark .border-slate-200 {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.dark .border-slate-300 {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.dark .border-slate-100 {
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+.dark .divide-slate-200 > :not(:last-child),
+.dark .divide-slate-100 > :not(:last-child) {
+  border-color: rgba(255, 255, 255, 0.07);
+}
+
+/* Typography */
+.dark .text-slate-900 {
+  color: #f8fafc;
+}
+
+.dark .text-slate-800 {
+  color: #e2e8f0;
+}
+
+.dark .text-slate-700 {
+  color: #cbd5e1;
+}
+
+.dark .text-slate-600 {
+  color: #94a3b8;
+}
+
+.dark .text-slate-500 {
+  color: #7c8aa0;
+}
+
+/* Tinted badges & alerts in dark mode */
+.dark .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.14);
+}
+.dark .bg-rose-50 {
+  background-color: rgba(244, 63, 94, 0.14);
+}
+.dark .bg-indigo-50 {
+  background-color: rgba(99, 102, 241, 0.15);
+}
+.dark .bg-amber-50 {
+  background-color: rgba(245, 158, 11, 0.14);
+}
+
+.dark .border-amber-200 {
+  border-color: rgba(245, 158, 11, 0.3);
+}
+.dark .border-rose-200 {
+  border-color: rgba(244, 63, 94, 0.3);
+}
+.dark .border-emerald-200 {
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+.dark .text-amber-800 {
+  color: #fcd34d;
+}
+.dark .text-emerald-700 {
+  color: #34d399;
+}
+.dark .text-rose-700 {
+  color: #fb7185;
+}
+.dark .text-indigo-700 {
+  color: #818cf8;
+}
+
+/* Form controls */
+.dark input,
+.dark select,
+.dark textarea {
+  background-color: #0d1017;
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #f1f5f9;
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: #64748b;
+}
+
+.dark select option {
+  background-color: #12151e;
+  color: #f1f5f9;
+}
+
+/* OS-style card glow on hover in dark mode */
+.dark .os-card:hover {
+  border-color: rgba(129, 140, 248, 0.28);
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(129, 140, 248, 0.12);
+}
+
+/* Recharts dark mode support */
+.dark .recharts-cartesian-grid line {
+  stroke: rgba(148, 163, 184, 0.14);
+}
+
+.dark .recharts-text {
+  fill: #94a3b8;
+}
+
+.dark .recharts-default-tooltip {
+  background-color: #171b26 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #f1f5f9 !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5) !important;
+}
+
+.dark .recharts-tooltip-item {
+  color: #e2e8f0 !important;
+}
