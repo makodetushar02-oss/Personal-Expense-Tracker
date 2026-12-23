@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import Analytics from './pages/Analytics'
 import AuthPage from './pages/AuthPage'
+import Budgets from './pages/Budgets'
 import Dashboard from './pages/Dashboard'
 import PlaceholderPage from './pages/PlaceholderPage'
 import Transactions from './pages/Transactions'
@@ -174,12 +175,7 @@ function App() {
           />
           <Route
             path="/budgets"
-            element={
-              <PlaceholderPage
-                title="Budgets"
-                description="Set monthly and category budgets and track utilization."
-              />
-            }
+            element={<Budgets transactions={transactions} />}
           />
           <Route
             path="/settings"

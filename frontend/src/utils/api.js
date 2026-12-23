@@ -87,3 +87,23 @@ export async function deleteTransaction(id) {
     method: 'DELETE',
   })
 }
+
+export async function fetchBudgets(month) {
+  const query = month ? `?month=${encodeURIComponent(month)}` : ''
+  const { data } = await request(`/budgets${query}`)
+  return data.map(normalizeTransaction)
+}
+
+export async function saveBudget(budget) {
+  const { data } = await request('/budgets', {
+    method: 'PUT',
+    body: JSON.stringify(budget),
+  })
+  return normalizeTransaction(data)
+}
+
+export async function deleteBudget(id) {
+  await request(`/budgets/${id}`, {
+    method: 'DELETE',
+  })
+}
