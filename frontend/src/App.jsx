@@ -1,18 +1,80 @@
+import { useState } from 'react'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import Layout from './components/Layout'
+import { SAMPLE_TRANSACTIONS } from './data/sampleTransactions'
+import Dashboard from './pages/Dashboard'
+import PlaceholderPage from './pages/PlaceholderPage'
+import Transactions from './pages/Transactions'
+
 function App() {
+  const [transactions, setTransactions] = useState(SAMPLE_TRANSACTIONS)
+
+  function handleAddTransaction(newTransaction) {
+    setTransactions((prev) => [newTransaction, ...prev])
+  }
+
+  function handleUpdateTransaction(updatedTransaction) {
+    setTransactions((prev) =>
+      prev.map((tx) =>
+        tx.id === updatedTransaction.id ? updatedTransaction : tx
+      )
+    )
+  }
+
+  function handleDeleteTransaction(id) {
+    setTransactions((prev) => prev.filter((tx) => tx.id !== id))
+  }
+
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-      <div className="max-w-md w-full rounded-2xl bg-white p-8 shadow-sm border border-slate-200 text-center">
-        <span className="inline-block rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700 mb-4">
-          Phase 1 • Tailwind CSS Ready
-        </span>
-        <h1 className="text-2xl font-bold text-slate-900">
-          Personal Expense Tracker
-        </h1>
-        <p className="mt-2 text-sm text-slate-600">
-          React + Vite + Tailwind CSS v4 is configured and ready for Phase 2.
-        </p>
-      </div>
-    </div>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route
+            path="/"
+            element={<Dashboard transactions={transactions} />}
+          />
+          <Route
+            path="/transactions"
+            element={
+              <Transactions
+                transactions={transactions}
+                onAddTransaction={handleAddTransaction}
+                onUpdateTransaction={handleUpdateTransaction}
+                onDeleteTransaction={handleDeleteTransaction}
+              />
+            }
+          />
+          <Route
+            path="/analytics"
+            element={
+              <PlaceholderPage
+                title="Analytics"
+                description="Daily, weekly, monthly, yearly, and category-wise spending insights."
+              />
+            }
+          />
+          <Route
+            path="/budgets"
+            element={
+              <PlaceholderPage
+                title="Budgets"
+                description="Set monthly and category budgets and track utilization."
+              />
+            }
+          />
+          <Route
+            path="/settings"
+            element={
+              <PlaceholderPage
+                title="Settings"
+                description="Currency (INR), profile, and theme preferences."
+              />
+            }
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
   )
 }
 

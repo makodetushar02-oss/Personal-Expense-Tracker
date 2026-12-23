@@ -1,0 +1,62 @@
+import { useState } from 'react'
+import TransactionForm from '../components/TransactionForm'
+import TransactionTable from '../components/TransactionTable'
+
+/**
+ * Transactions page for adding, editing, deleting, filtering, and
+ * searching daily income and expense records.
+ */
+function Transactions({
+  transactions,
+  onAddTransaction,
+  onUpdateTransaction,
+  onDeleteTransaction,
+}) {
+  const [editingTransaction, setEditingTransaction] = useState(null)
+
+  function handleUpdate(updatedTx) {
+    onUpdateTransaction(updatedTx)
+    setEditingTransaction(null)
+  }
+
+  function handleDelete(id) {
+    if (editingTransaction?.id === id) {
+      setEditingTransaction(null)
+    }
+    onDeleteTransaction(id)
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 className="text-2xl font-bold text-slate-900">Transactions</h2>
+          <p className="mt-1 text-sm text-slate-600">
+            Add, edit, filter, and search your daily income and expenses.
+          </p>
+        </div>
+
+        <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
+          {transactions.length} recorded
+        </span>
+      </div>
+
+      <TransactionForm
+        key={editingTransaction?.id || 'new'}
+        onAddTransaction={onAddTransaction}
+        editingTransaction={editingTransaction}
+        onUpdateTransaction={handleUpdate}
+        onCancelEdit={() => setEditingTransaction(null)}
+      />
+
+      <TransactionTable
+        transactions={transactions}
+        title="All Transactions"
+        onEdit={(tx) => setEditingTransaction(tx)}
+        onDelete={handleDelete}
+      />
+    </div>
+  )
+}
+
+export default Transactions
