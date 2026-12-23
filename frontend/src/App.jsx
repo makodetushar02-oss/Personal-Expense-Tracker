@@ -5,7 +5,7 @@ import Analytics from './pages/Analytics'
 import AuthPage from './pages/AuthPage'
 import Budgets from './pages/Budgets'
 import Dashboard from './pages/Dashboard'
-import PlaceholderPage from './pages/PlaceholderPage'
+import Settings from './pages/Settings'
 import Transactions from './pages/Transactions'
 import {
   clearAuthToken,
@@ -26,6 +26,18 @@ function App() {
   const [transactions, setTransactions] = useState([])
   const [isLoading, setIsLoading] = useState(false)
   const [apiError, setApiError] = useState('')
+  const [theme, setTheme] = useState(
+    () => localStorage.getItem('expense_tracker_theme') || 'light'
+  )
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark')
+    localStorage.setItem('expense_tracker_theme', theme)
+  }, [theme])
+
+  function handleToggleTheme() {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
+  }
 
   useEffect(() => {
     const token = getAuthToken()
@@ -148,6 +160,8 @@ function App() {
                 apiError={apiError}
                 user={user}
                 onLogout={handleLogout}
+                theme={theme}
+                onToggleTheme={handleToggleTheme}
               />
             ) : (
               <Navigate to="/auth" replace />
@@ -180,9 +194,11 @@ function App() {
           <Route
             path="/settings"
             element={
-              <PlaceholderPage
-                title="Settings"
-                description="Currency (INR), profile, and theme preferences."
+              <Settings
+                user={user}
+                theme={theme}
+                onToggleTheme={handleToggleTheme}
+                transactions={transactions}
               />
             }
           />
