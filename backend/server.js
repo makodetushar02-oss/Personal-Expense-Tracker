@@ -1,0 +1,30 @@
+import cors from 'cors'
+import dotenv from 'dotenv'
+import express from 'express'
+import { errorHandler, notFound } from './middleware/errorHandler.js'
+import transactionRoutes from './routes/transactionRoutes.js'
+
+dotenv.config()
+
+const app = express()
+const PORT = process.env.PORT || 5000
+const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || 'http://localhost:5173'
+
+app.use(cors({ origin: CLIENT_ORIGIN }))
+app.use(express.json())
+
+app.get('/api/health', (_req, res) => {
+  res.status(200).json({
+    status: 'ok',
+    message: 'Personal Expense Tracker API is running',
+  })
+})
+
+app.use('/api/transactions', transactionRoutes)
+
+app.use(notFound)
+app.use(errorHandler)
+
+app.listen(PORT, () => {
+  console.log(`Server running on http://localhost:${PORT}`)
+})
