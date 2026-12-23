@@ -3,6 +3,7 @@ import {
   ArrowLeftRight,
   BarChart3,
   LayoutDashboard,
+  LogOut,
   Settings,
   Wallet,
   X,
@@ -20,7 +21,7 @@ const NAV_ITEMS = [
  * Responsive sidebar navigation for the Personal Expense Tracker.
  * Renders as a persistent column on desktop and a slide-over drawer on mobile.
  */
-function Sidebar({ isOpen, onClose }) {
+function Sidebar({ isOpen, onClose, user, onLogout }) {
   return (
     <>
       {/* Mobile backdrop: closes the drawer when tapping outside */}
@@ -81,11 +82,26 @@ function Sidebar({ isOpen, onClose }) {
           ))}
         </nav>
 
-        <div className="border-t border-slate-200 p-4">
-          <div className="rounded-xl bg-slate-50 px-3.5 py-2.5">
-            <p className="text-xs font-medium text-slate-500">Currency</p>
-            <p className="text-sm font-semibold text-slate-800">INR (₹)</p>
-          </div>
+        <div className="border-t border-slate-200 p-4 space-y-3">
+          {user && (
+            <div className="rounded-xl bg-slate-50 px-3.5 py-2.5">
+              <p className="truncate text-sm font-semibold text-slate-800">
+                {user.name}
+              </p>
+              <p className="truncate text-xs text-slate-500">{user.email}</p>
+            </div>
+          )}
+
+          {onLogout && (
+            <button
+              type="button"
+              onClick={onLogout}
+              className="flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50"
+            >
+              <LogOut className="h-4 w-4" />
+              <span>Logout</span>
+            </button>
+          )}
         </div>
       </aside>
     </>

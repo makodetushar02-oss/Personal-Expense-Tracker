@@ -1,14 +1,18 @@
 import express from 'express'
 import mongoose from 'mongoose'
+import { requireAuth } from '../middleware/authMiddleware.js'
 import Transaction from '../models/Transaction.js'
 import { buildTransactionSummary } from '../utils/analytics.js'
 import { validateTransactionInput } from '../validators/transactionValidator.js'
 
 const router = express.Router()
 
-router.get('/', async (_req, res, next) => {
+// All transaction routes require a valid JWT and scope data to req.userId
+router.use(requireAuth)
+
+router.get('/', async (req, res, next) => {
   try {
-    const transactions = await Transaction.find().sort({
+    const transactions = await Transaction.find({ userId: req.userId }).sort({
       date: -1,
       createdAt: -1,
     })
@@ -19,9 +23,9 @@ router.get('/', async (_req, res, next) => {
 })
 
 // Must be declared before '/:id' so 'summary' is not treated as an ID
-router.get('/summary', async (_req, res, next) => {
+router.get('/summary', async (req, res, next) => {
   try {
-    const transactions = await Transaction.find()
+    const transactions = await Transaction.find({ userId: req.userId })
     const summary = buildTransactionSummary(transactions)
     res.status(200).json({ data: summary })
   } catch (err) {
@@ -35,7 +39,10 @@ router.get('/:id', async (req, res, next) => {
       return res.status(400).json({ message: 'Invalid transaction ID.' })
     }
 
-    const transaction = await Transaction.findById(req.params.id)
+    const transaction = await Transaction.findOne({
+      _id: req.params.id,
+      userId: req.userId,
+    })
     if (!transaction) {
       return res.status(404).json({ message: 'Transaction not found.' })
     }
@@ -53,7 +60,10 @@ router.post('/', async (req, res, next) => {
       return res.status(400).json({ message: 'Validation failed.', errors })
     }
 
-    const created = await Transaction.create(data)
+    const created = await Transaction.create({
+      ...data,
+      userId: req.userId,
+    })
     res.status(201).json({ data: created })
   } catch (err) {
     next(err)
@@ -71,10 +81,11 @@ router.put('/:id', async (req, res, next) => {
       return res.status(400).json({ message: 'Validation failed.', errors })
     }
 
-    const updated = await Transaction.findByIdAndUpdate(req.params.id, data, {
-      new: true,
-      runValidators: true,
-    })
+    const updated = await Transaction.findOneAndUpdate(
+      { _id: req.params.id, userId: req.userId },
+      data,
+      { new: true, runValidators: true }
+    )
 
     if (!updated) {
       return res.status(404).json({ message: 'Transaction not found.' })
@@ -92,7 +103,10 @@ router.delete('/:id', async (req, res, next) => {
       return res.status(400).json({ message: 'Invalid transaction ID.' })
     }
 
-    const removed = await Transaction.findByIdAndDelete(req.params.id)
+    const removed = await Transaction.findOneAndDelete({
+      _id: req.params.id,
+      userId: req.userId,
+    })
     if (!removed) {
       return res.status(404).json({ message: 'Transaction not found.' })
     }

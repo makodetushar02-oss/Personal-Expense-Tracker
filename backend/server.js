@@ -3,6 +3,7 @@ import dotenv from 'dotenv'
 import express from 'express'
 import { connectDB } from './config/db.js'
 import { errorHandler, notFound } from './middleware/errorHandler.js'
+import authRoutes from './routes/authRoutes.js'
 import transactionRoutes from './routes/transactionRoutes.js'
 
 dotenv.config()
@@ -21,6 +22,7 @@ app.get('/api/health', (_req, res) => {
   })
 })
 
+app.use('/api/auth', authRoutes)
 app.use('/api/transactions', transactionRoutes)
 
 app.use(notFound)

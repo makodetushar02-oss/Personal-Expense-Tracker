@@ -2,24 +2,56 @@ import { useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import Analytics from './pages/Analytics'
+import AuthPage from './pages/AuthPage'
 import Dashboard from './pages/Dashboard'
 import PlaceholderPage from './pages/PlaceholderPage'
 import Transactions from './pages/Transactions'
 import {
+  clearAuthToken,
   createTransaction,
   deleteTransaction,
+  fetchCurrentUser,
   fetchTransactions,
+  getAuthToken,
+  setAuthToken,
   updateTransaction,
 } from './utils/api'
 
 function App() {
+  const [user, setUser] = useState(null)
+  const [isCheckingAuth, setIsCheckingAuth] = useState(() =>
+    Boolean(getAuthToken())
+  )
   const [transactions, setTransactions] = useState([])
-  const [isLoading, setIsLoading] = useState(true)
+  const [isLoading, setIsLoading] = useState(false)
   const [apiError, setApiError] = useState('')
 
   useEffect(() => {
-    let isMounted = true
+    const token = getAuthToken()
+    if (!token) return
 
+    let isMounted = true
+    async function restoreSession() {
+      try {
+        const { user: currentUser } = await fetchCurrentUser()
+        if (isMounted) setUser(currentUser)
+      } catch {
+        clearAuthToken()
+      } finally {
+        if (isMounted) setIsCheckingAuth(false)
+      }
+    }
+
+    restoreSession()
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!user) return
+
+    let isMounted = true
     async function loadTransactions() {
       try {
         setIsLoading(true)
@@ -35,9 +67,7 @@ function App() {
           )
         }
       } finally {
-        if (isMounted) {
-          setIsLoading(false)
-        }
+        if (isMounted) setIsLoading(false)
       }
     }
 
@@ -45,7 +75,20 @@ function App() {
     return () => {
       isMounted = false
     }
-  }, [])
+  }, [user])
+
+  function handleAuthSuccess({ token, user: loggedInUser }) {
+    setAuthToken(token)
+    setUser(loggedInUser)
+    setApiError('')
+  }
+
+  function handleLogout() {
+    clearAuthToken()
+    setUser(null)
+    setTransactions([])
+    setApiError('')
+  }
 
   async function handleAddTransaction(newTransaction) {
     const saved = await createTransaction(newTransaction)
@@ -74,11 +117,41 @@ function App() {
     }
   }
 
+  if (isCheckingAuth) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm text-slate-500">
+        Checking session...
+      </div>
+    )
+  }
+
   return (
     <BrowserRouter>
       <Routes>
         <Route
-          element={<Layout isLoading={isLoading} apiError={apiError} />}
+          path="/auth"
+          element={
+            user ? (
+              <Navigate to="/" replace />
+            ) : (
+              <AuthPage onAuthSuccess={handleAuthSuccess} />
+            )
+          }
+        />
+
+        <Route
+          element={
+            user ? (
+              <Layout
+                isLoading={isLoading}
+                apiError={apiError}
+                user={user}
+                onLogout={handleLogout}
+              />
+            ) : (
+              <Navigate to="/auth" replace />
+            )
+          }
         >
           <Route
             path="/"
@@ -117,8 +190,12 @@ function App() {
               />
             }
           />
-          <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
+
+        <Route
+          path="*"
+          element={<Navigate to={user ? '/' : '/auth'} replace />}
+        />
       </Routes>
     </BrowserRouter>
   )

@@ -1,5 +1,18 @@
 const API_BASE_URL =
   import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+const TOKEN_STORAGE_KEY = 'expense_tracker_token'
+
+export function getAuthToken() {
+  return localStorage.getItem(TOKEN_STORAGE_KEY)
+}
+
+export function setAuthToken(token) {
+  localStorage.setItem(TOKEN_STORAGE_KEY, token)
+}
+
+export function clearAuthToken() {
+  localStorage.removeItem(TOKEN_STORAGE_KEY)
+}
 
 function normalizeTransaction(tx) {
   return {
@@ -9,9 +22,11 @@ function normalizeTransaction(tx) {
 }
 
 async function request(path, options = {}) {
+  const token = getAuthToken()
   const response = await fetch(`${API_BASE_URL}${path}`, {
     headers: {
       'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...options.headers,
     },
     ...options,
@@ -26,6 +41,24 @@ async function request(path, options = {}) {
   }
 
   return payload
+}
+
+export async function registerUser(credentials) {
+  return request('/auth/register', {
+    method: 'POST',
+    body: JSON.stringify(credentials),
+  })
+}
+
+export async function loginUser(credentials) {
+  return request('/auth/login', {
+    method: 'POST',
+    body: JSON.stringify(credentials),
+  })
+}
+
+export async function fetchCurrentUser() {
+  return request('/auth/me')
 }
 
 export async function fetchTransactions() {

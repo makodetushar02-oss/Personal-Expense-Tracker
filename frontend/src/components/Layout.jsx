@@ -6,12 +6,17 @@ import Sidebar from './Sidebar'
 /**
  * Main application shell with responsive sidebar and scrollable content area.
  */
-function Layout({ isLoading = false, apiError = '' }) {
+function Layout({ isLoading = false, apiError = '', user = null, onLogout }) {
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-900">
-      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+      <Sidebar
+        isOpen={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        user={user}
+        onLogout={onLogout}
+      />
 
       <div className="flex flex-1 flex-col min-w-0">
         <header className="flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8">
