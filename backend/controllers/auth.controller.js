@@ -43,13 +43,13 @@ export function getCsrfToken(req, res) {
   res.status(200).json({ csrfToken })
 }
 
-export async function completeOtpAuthentication(req, res, user) {
+export async function completeOtpAuthentication(req, res, user, statusCode = 200) {
   const { accessToken, refreshToken, user: safeUser } =
     await createAuthenticatedSession(user)
   setRefreshTokenCookie(res, refreshToken)
   const csrfToken = issueCsrfToken(req, res)
 
-  return res.status(200).json({ accessToken, csrfToken, user: safeUser })
+  return res.status(statusCode).json({ accessToken, csrfToken, user: safeUser })
 }
 
 export async function register(req, res, next) {

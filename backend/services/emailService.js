@@ -2,6 +2,22 @@ import nodemailer from 'nodemailer'
 
 let testOtpEmailSender = null
 
+export function isOtpEmailConfigured() {
+  if (process.env.NODE_ENV === 'test' && testOtpEmailSender) {
+    return true
+  }
+
+  const { SMTP_HOST, SMTP_USER, SMTP_PASSWORD, AUTH_EMAIL_FROM } = process.env
+  const port = Number(process.env.SMTP_PORT || 587)
+  if (!SMTP_HOST || !AUTH_EMAIL_FROM || !Number.isInteger(port) || port < 1) {
+    return false
+  }
+  if (Boolean(SMTP_USER) !== Boolean(SMTP_PASSWORD)) {
+    return false
+  }
+  return true
+}
+
 function getTransporter() {
   const { SMTP_HOST, SMTP_USER, SMTP_PASSWORD, AUTH_EMAIL_FROM } = process.env
   const port = Number(process.env.SMTP_PORT || 587)

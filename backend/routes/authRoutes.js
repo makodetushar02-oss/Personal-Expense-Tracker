@@ -21,8 +21,8 @@ import {
   createOtpChallenge,
   invalidateOtpChallenge,
 } from '../models/AuthOtpChallenge.js'
-import { findUserByEmail } from '../models/User.js'
-import { sendOtpEmail } from '../services/emailService.js'
+import { createUser, findUserByEmail } from '../models/User.js'
+import { isOtpEmailConfigured, sendOtpEmail } from '../services/emailService.js'
 import { generateOtp, hashOtp } from '../utils/otp.js'
 import { isValidUuid } from '../validators/idValidator.js'
 import {
@@ -127,6 +127,16 @@ router.post('/register', authStrictLimiter, async (req, res, next) => {
       data.password,
       SECURITY_CONFIG.password.bcryptRounds
     )
+
+    if (!isOtpEmailConfigured() && process.env.NODE_ENV !== 'production') {
+      const user = await createUser({
+        name: data.name,
+        email: data.email,
+        password: passwordHash,
+      })
+      return completeOtpAuthentication(req, res, user, 201)
+    }
+
     const challenge = await startOtpChallenge({
       email: data.email,
       purpose: 'register',
@@ -168,6 +178,10 @@ router.post('/login', authStrictLimiter, async (req, res, next) => {
     const user = await findUserByEmail(data.email)
     if (!user || !(await bcrypt.compare(data.password, user.password))) {
       return res.status(401).json({ message: 'Invalid email or password.' })
+    }
+
+    if (!isOtpEmailConfigured() && process.env.NODE_ENV !== 'production') {
+      return completeOtpAuthentication(req, res, user)
     }
 
     const challenge = await startOtpChallenge({
