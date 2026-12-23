@@ -14,16 +14,16 @@ function Transactions({
 }) {
   const [editingTransaction, setEditingTransaction] = useState(null)
 
-  function handleUpdate(updatedTx) {
-    onUpdateTransaction(updatedTx)
+  async function handleUpdate(updatedTx) {
+    await onUpdateTransaction(updatedTx)
     setEditingTransaction(null)
   }
 
-  function handleDelete(id) {
+  async function handleDelete(id) {
     if (editingTransaction?.id === id) {
       setEditingTransaction(null)
     }
-    onDeleteTransaction(id)
+    await onDeleteTransaction(id)
   }
 
   return (

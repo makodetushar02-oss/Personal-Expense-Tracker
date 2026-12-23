@@ -1,4 +1,4 @@
-const EXPENSE_CATEGORIES = [
+export const EXPENSE_CATEGORIES = [
   'Food',
   'Transport',
   'Shopping',
@@ -9,7 +9,7 @@ const EXPENSE_CATEGORIES = [
   'Other',
 ]
 
-const INCOME_CATEGORIES = ['Salary', 'Freelance', 'Business', 'Gift', 'Other']
+export const INCOME_CATEGORIES = ['Salary', 'Freelance', 'Business', 'Gift', 'Other']
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 

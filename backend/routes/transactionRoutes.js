@@ -1,58 +1,94 @@
 import express from 'express'
-import {
-  createTransaction,
-  deleteTransaction,
-  getAllTransactions,
-  getTransactionById,
-  updateTransaction,
-} from '../data/transactionStore.js'
+import mongoose from 'mongoose'
+import Transaction from '../models/Transaction.js'
 import { validateTransactionInput } from '../validators/transactionValidator.js'
 
 const router = express.Router()
 
-router.get('/', (_req, res) => {
-  res.status(200).json({ data: getAllTransactions() })
+router.get('/', async (_req, res, next) => {
+  try {
+    const transactions = await Transaction.find().sort({
+      date: -1,
+      createdAt: -1,
+    })
+    res.status(200).json({ data: transactions })
+  } catch (err) {
+    next(err)
+  }
 })
 
-router.get('/:id', (req, res) => {
-  const transaction = getTransactionById(req.params.id)
-  if (!transaction) {
-    return res.status(404).json({ message: 'Transaction not found.' })
+router.get('/:id', async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ message: 'Invalid transaction ID.' })
+    }
+
+    const transaction = await Transaction.findById(req.params.id)
+    if (!transaction) {
+      return res.status(404).json({ message: 'Transaction not found.' })
+    }
+
+    res.status(200).json({ data: transaction })
+  } catch (err) {
+    next(err)
   }
-  res.status(200).json({ data: transaction })
 })
 
-router.post('/', (req, res) => {
-  const { errors, data } = validateTransactionInput(req.body)
-  if (errors.length > 0) {
-    return res.status(400).json({ message: 'Validation failed.', errors })
-  }
+router.post('/', async (req, res, next) => {
+  try {
+    const { errors, data } = validateTransactionInput(req.body)
+    if (errors.length > 0) {
+      return res.status(400).json({ message: 'Validation failed.', errors })
+    }
 
-  const created = createTransaction(data)
-  res.status(201).json({ data: created })
+    const created = await Transaction.create(data)
+    res.status(201).json({ data: created })
+  } catch (err) {
+    next(err)
+  }
 })
 
-router.put('/:id', (req, res) => {
-  const { errors, data } = validateTransactionInput(req.body)
-  if (errors.length > 0) {
-    return res.status(400).json({ message: 'Validation failed.', errors })
-  }
+router.put('/:id', async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ message: 'Invalid transaction ID.' })
+    }
 
-  const updated = updateTransaction(req.params.id, data)
-  if (!updated) {
-    return res.status(404).json({ message: 'Transaction not found.' })
-  }
+    const { errors, data } = validateTransactionInput(req.body)
+    if (errors.length > 0) {
+      return res.status(400).json({ message: 'Validation failed.', errors })
+    }
 
-  res.status(200).json({ data: updated })
+    const updated = await Transaction.findByIdAndUpdate(req.params.id, data, {
+      new: true,
+      runValidators: true,
+    })
+
+    if (!updated) {
+      return res.status(404).json({ message: 'Transaction not found.' })
+    }
+
+    res.status(200).json({ data: updated })
+  } catch (err) {
+    next(err)
+  }
 })
 
-router.delete('/:id', (req, res) => {
-  const removed = deleteTransaction(req.params.id)
-  if (!removed) {
-    return res.status(404).json({ message: 'Transaction not found.' })
-  }
+router.delete('/:id', async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ message: 'Invalid transaction ID.' })
+    }
 
-  res.status(200).json({ message: 'Transaction deleted.', data: removed })
+    const removed = await Transaction.findByIdAndDelete(req.params.id)
+    if (!removed) {
+      return res.status(404).json({ message: 'Transaction not found.' })
+    }
+
+    res.status(200).json({ message: 'Transaction deleted.', data: removed })
+  } catch (err) {
+    next(err)
+  }
 })
 
 export default router

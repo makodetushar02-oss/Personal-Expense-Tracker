@@ -37,6 +37,7 @@ function TransactionForm({
     editingTransaction?.description || ''
   )
   const [error, setError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const categories = getCategoriesByType(type)
 
@@ -46,7 +47,7 @@ function TransactionForm({
     setError('')
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
 
     const trimmedTitle = title.trim()
@@ -66,7 +67,7 @@ function TransactionForm({
     }
 
     const payload = {
-      id: editingTransaction?.id || `tx-${Date.now()}`,
+      ...(editingTransaction?.id ? { id: editingTransaction.id } : {}),
       title: trimmedTitle,
       amount: Math.round(numericAmount * 100) / 100,
       type,
@@ -75,15 +76,22 @@ function TransactionForm({
       date,
     }
 
-    if (isEditing) {
-      onUpdateTransaction(payload)
-    } else {
-      onAddTransaction(payload)
-      setTitle('')
-      setAmount('')
-      setDescription('')
+    try {
+      setIsSubmitting(true)
+      setError('')
+      if (isEditing) {
+        await onUpdateTransaction(payload)
+      } else {
+        await onAddTransaction(payload)
+        setTitle('')
+        setAmount('')
+        setDescription('')
+      }
+    } catch (err) {
+      setError(err.message || 'Failed to save transaction.')
+    } finally {
+      setIsSubmitting(false)
     }
-    setError('')
   }
 
   return (
@@ -240,7 +248,8 @@ function TransactionForm({
 
         <button
           type="submit"
-          className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+          disabled={isSubmitting}
+          className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-emerald-700 disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
         >
           {isEditing ? (
             <Save className="h-4 w-4" />

@@ -1,34 +1,84 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
-import { SAMPLE_TRANSACTIONS } from './data/sampleTransactions'
 import Dashboard from './pages/Dashboard'
 import PlaceholderPage from './pages/PlaceholderPage'
 import Transactions from './pages/Transactions'
+import {
+  createTransaction,
+  deleteTransaction,
+  fetchTransactions,
+  updateTransaction,
+} from './utils/api'
 
 function App() {
-  const [transactions, setTransactions] = useState(SAMPLE_TRANSACTIONS)
+  const [transactions, setTransactions] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [apiError, setApiError] = useState('')
 
-  function handleAddTransaction(newTransaction) {
-    setTransactions((prev) => [newTransaction, ...prev])
+  useEffect(() => {
+    let isMounted = true
+
+    async function loadTransactions() {
+      try {
+        setIsLoading(true)
+        const data = await fetchTransactions()
+        if (isMounted) {
+          setTransactions(data)
+          setApiError('')
+        }
+      } catch (err) {
+        if (isMounted) {
+          setApiError(
+            err.message || 'Could not load transactions from the backend.'
+          )
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false)
+        }
+      }
+    }
+
+    loadTransactions()
+    return () => {
+      isMounted = false
+    }
+  }, [])
+
+  async function handleAddTransaction(newTransaction) {
+    const saved = await createTransaction(newTransaction)
+    setTransactions((prev) => [saved, ...prev])
+    setApiError('')
   }
 
-  function handleUpdateTransaction(updatedTransaction) {
-    setTransactions((prev) =>
-      prev.map((tx) =>
-        tx.id === updatedTransaction.id ? updatedTransaction : tx
-      )
+  async function handleUpdateTransaction(updatedTransaction) {
+    const saved = await updateTransaction(
+      updatedTransaction.id,
+      updatedTransaction
     )
+    setTransactions((prev) =>
+      prev.map((tx) => (tx.id === saved.id ? saved : tx))
+    )
+    setApiError('')
   }
 
-  function handleDeleteTransaction(id) {
-    setTransactions((prev) => prev.filter((tx) => tx.id !== id))
+  async function handleDeleteTransaction(id) {
+    try {
+      await deleteTransaction(id)
+      setTransactions((prev) => prev.filter((tx) => tx.id !== id))
+      setApiError('')
+    } catch (err) {
+      setApiError(err.message || 'Failed to delete transaction.')
+    }
   }
 
   return (
     <BrowserRouter>
       <Routes>
-        <Route element={<Layout />}>
+        <Route
+          element={<Layout isLoading={isLoading} apiError={apiError} />}
+        >
           <Route
             path="/"
             element={<Dashboard transactions={transactions} />}
