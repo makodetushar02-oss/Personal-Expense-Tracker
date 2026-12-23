@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
+import Analytics from './pages/Analytics'
 import Dashboard from './pages/Dashboard'
 import PlaceholderPage from './pages/PlaceholderPage'
 import Transactions from './pages/Transactions'
@@ -96,12 +97,7 @@ function App() {
           />
           <Route
             path="/analytics"
-            element={
-              <PlaceholderPage
-                title="Analytics"
-                description="Daily, weekly, monthly, yearly, and category-wise spending insights."
-              />
-            }
+            element={<Analytics transactions={transactions} />}
           />
           <Route
             path="/budgets"

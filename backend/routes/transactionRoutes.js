@@ -1,6 +1,7 @@
 import express from 'express'
 import mongoose from 'mongoose'
 import Transaction from '../models/Transaction.js'
+import { buildTransactionSummary } from '../utils/analytics.js'
 import { validateTransactionInput } from '../validators/transactionValidator.js'
 
 const router = express.Router()
@@ -12,6 +13,17 @@ router.get('/', async (_req, res, next) => {
       createdAt: -1,
     })
     res.status(200).json({ data: transactions })
+  } catch (err) {
+    next(err)
+  }
+})
+
+// Must be declared before '/:id' so 'summary' is not treated as an ID
+router.get('/summary', async (_req, res, next) => {
+  try {
+    const transactions = await Transaction.find()
+    const summary = buildTransactionSummary(transactions)
+    res.status(200).json({ data: summary })
   } catch (err) {
     next(err)
   }
