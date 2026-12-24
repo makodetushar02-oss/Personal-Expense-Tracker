@@ -84,12 +84,18 @@ export async function runMigrations(client) {
  */
 export async function connectDB() {
   const client = await getPool().connect()
+  const SCHEMA_LOCK_ID = 741281
   try {
     await client.query('SELECT 1')
-    const schemaPath = path.resolve(__dirname, '../db/schema.sql')
-    const schemaSql = await fs.readFile(schemaPath, 'utf8')
-    await client.query(schemaSql)
-    await runMigrations(client)
+    await client.query('SELECT pg_advisory_lock($1)', [SCHEMA_LOCK_ID])
+    try {
+      const schemaPath = path.resolve(__dirname, '../db/schema.sql')
+      const schemaSql = await fs.readFile(schemaPath, 'utf8')
+      await client.query(schemaSql)
+      await runMigrations(client)
+    } finally {
+      await client.query('SELECT pg_advisory_unlock($1)', [SCHEMA_LOCK_ID]).catch(() => {})
+    }
     console.log('PostgreSQL connected and schema verified')
   } finally {
     client.release()
