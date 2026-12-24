@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
+import LoadingHud from './components/LoadingHud'
 import ProtectedRoute from './components/ProtectedRoute'
+import {
+  createDemoBudgets,
+  createDemoRecurringRules,
+  createDemoTransactions,
+} from './config/demoMode'
 import { useAuth } from './hooks/useAuth'
 import Analytics from './pages/Analytics'
 import AuthPage from './pages/AuthPage'
@@ -22,8 +28,15 @@ import { calculateBudgetUtilization } from './utils/budgetCalculations'
 import { getLocalDateString, getLocalMonthString } from './utils/dateUtils'
 
 function App() {
-  const { user, isCheckingAuth, applyAuthSession, logout, logoutAll } =
-    useAuth()
+  const {
+    user,
+    isDemoMode,
+    isCheckingAuth,
+    applyAuthSession,
+    enterDemoMode,
+    logout,
+    logoutAll,
+  } = useAuth()
   const [transactions, setTransactions] = useState([])
   const [budgets, setBudgets] = useState([])
   const [recurringRules, setRecurringRules] = useState([])
@@ -58,6 +71,16 @@ function App() {
     const activeMonth = getLocalMonthString()
 
     async function loadAppData() {
+      if (user.isDemo) {
+        await Promise.resolve()
+        if (!isMounted) return
+        setTransactions(createDemoTransactions())
+        setBudgets(createDemoBudgets(activeMonth))
+        setRecurringRules(createDemoRecurringRules())
+        setApiError('')
+        setIsLoading(false)
+        return
+      }
       try {
         setIsLoading(true)
         const [txResult, budgetResult, recurringResult] =
@@ -96,6 +119,15 @@ function App() {
     }
   }, [user])
 
+  function handleEnterDemo() {
+    setTransactions(createDemoTransactions())
+    setBudgets(createDemoBudgets(currentMonth))
+    setRecurringRules(createDemoRecurringRules())
+    setApiError('')
+    setIsLoading(false)
+    enterDemoMode()
+  }
+
   function handleAuthSuccess(session) {
     setTransactions([])
     setBudgets([])
@@ -133,12 +165,30 @@ function App() {
   }
 
   async function handleAddTransaction(newTransaction) {
+    if (isDemoMode) {
+      const saved = {
+        ...newTransaction,
+        id: `demo-tx-${Date.now()}`,
+      }
+      setTransactions((prev) => [saved, ...prev])
+      setApiError('')
+      return
+    }
     const saved = await createTransaction(newTransaction)
     setTransactions((prev) => [saved, ...prev])
     setApiError('')
   }
 
   async function handleUpdateTransaction(updatedTransaction) {
+    if (isDemoMode) {
+      setTransactions((prev) =>
+        prev.map((tx) =>
+          tx.id === updatedTransaction.id ? updatedTransaction : tx
+        )
+      )
+      setApiError('')
+      return
+    }
     const saved = await updateTransaction(
       updatedTransaction.id,
       updatedTransaction
@@ -150,6 +200,11 @@ function App() {
   }
 
   async function handleDeleteTransaction(id) {
+    if (isDemoMode) {
+      setTransactions((prev) => prev.filter((tx) => tx.id !== id))
+      setApiError('')
+      return
+    }
     try {
       await deleteTransaction(id)
       setTransactions((prev) => prev.filter((tx) => tx.id !== id))
@@ -161,9 +216,13 @@ function App() {
 
   if (isCheckingAuth) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm text-slate-500 dark:bg-[#090b10] dark:text-slate-400">
-        Checking session...
-      </div>
+      <LoadingHud
+        variant="fullscreen"
+        label="LOADING"
+        fileTag="[ SESSION_01 ]"
+        codeTag="PET-2K26"
+        statusText="CHECKING SESSION..."
+      />
     )
   }
 
@@ -207,7 +266,12 @@ function App() {
             user ? (
               <Navigate to="/" replace />
             ) : (
-              <AuthPage onAuthSuccess={handleAuthSuccess} />
+              <AuthPage
+                onAuthSuccess={handleAuthSuccess}
+                onEnterDemo={handleEnterDemo}
+                theme={theme}
+                onToggleTheme={handleToggleTheme}
+              />
             )
           }
         />
@@ -219,6 +283,7 @@ function App() {
                 isLoading={isLoading}
                 apiError={apiError}
                 user={user}
+                isDemoMode={isDemoMode}
                 onLogout={handleLogout}
                 theme={theme}
                 onToggleTheme={handleToggleTheme}
@@ -252,6 +317,7 @@ function App() {
               <Budgets
                 transactions={transactions}
                 onBudgetsChange={handleBudgetsChange}
+                isDemoMode={isDemoMode}
               />
             }
           />
@@ -262,6 +328,7 @@ function App() {
                 rules={recurringRules}
                 setRules={setRecurringRules}
                 onTransactionsCreated={handleRecurringTransactionsCreated}
+                isDemoMode={isDemoMode}
               />
             }
           />
@@ -274,6 +341,7 @@ function App() {
                 onToggleTheme={handleToggleTheme}
                 transactions={transactions}
                 onLogoutAll={handleLogoutAll}
+                isDemoMode={isDemoMode}
               />
             }
           />

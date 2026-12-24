@@ -81,13 +81,523 @@
   transform: translateY(-2px);
 }
 
+/* ==========================================================================
+   Futuristic HUD Liquid-Wave Loading Animation
+   ========================================================================== */
+
+@keyframes hudWaveSweep {
+  0% {
+    transform: translate3d(-260px, 0, 0);
+  }
+  42% {
+    transform: translate3d(420px, -2px, 0);
+  }
+  56% {
+    transform: translate3d(440px, 1px, 0);
+  }
+  96% {
+    transform: translate3d(1220px, 0, 0);
+  }
+  100% {
+    transform: translate3d(1220px, 0, 0);
+  }
+}
+
+@keyframes hudSliceJitter {
+  0%,
+  18%,
+  24%,
+  62%,
+  68%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    transform: translate3d(4px, 0, 0);
+  }
+  22% {
+    transform: translate3d(-3px, 0, 0);
+  }
+  64% {
+    transform: translate3d(-4px, 0, 0);
+  }
+  66% {
+    transform: translate3d(3px, 0, 0);
+  }
+}
+
+@keyframes hudGhostShift {
+  0%,
+  45%,
+  55%,
+  100% {
+    transform: translate3d(2px, 0, 0);
+    opacity: 0.25;
+  }
+  48% {
+    transform: translate3d(-3px, 0, 0);
+    opacity: 0.45;
+  }
+  52% {
+    transform: translate3d(4px, 0, 0);
+    opacity: 0.3;
+  }
+}
+
+@keyframes hudProgressSweep {
+  0% {
+    width: 0%;
+    transform: translateX(0%);
+  }
+  45% {
+    width: 72%;
+    transform: translateX(12%);
+  }
+  75% {
+    width: 96%;
+    transform: translateX(4%);
+  }
+  100% {
+    width: 100%;
+    transform: translateX(100%);
+  }
+}
+
+@keyframes hudGlintSweep {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.55;
+  }
+  55% {
+    transform: translateX(160%) skewX(-18deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(160%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+@keyframes hudPulseText {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.92;
+  }
+}
+
+.hud-text-font {
+  font-family:
+    'Arial Black', 'Segoe UI', 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+.hud-wave-sweep {
+  animation: hudWaveSweep 3.1s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  will-change: transform;
+}
+
+.hud-slice-jitter {
+  animation: hudSliceJitter 3.1s steps(1, end) infinite;
+}
+
+.hud-ghost-shift {
+  animation: hudGhostShift 3.1s ease-in-out infinite;
+}
+
+.hud-progress-bar {
+  animation: hudProgressSweep 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.hud-status-pulse {
+  animation: hudPulseText 1.8s ease-in-out infinite;
+}
+
+.hud-gloss-layer {
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0.02) 45%,
+      transparent 75%
+    ),
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.08) 0%,
+      rgba(255, 255, 255, 0.01) 36%,
+      transparent 60%,
+      rgba(255, 255, 255, 0.04) 100%
+    );
+}
+
+.hud-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.035) 0px,
+    rgba(255, 255, 255, 0.035) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  opacity: 0.45;
+}
+
+.hud-glint-sweep::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.08) 50%,
+    transparent 100%
+  );
+  animation: hudGlintSweep 4.8s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   Reference Landing / Login Pastel Gradient & Float Animations
+   ========================================================================== */
+
+@keyframes heroFloatY {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+@keyframes heroFloatSlow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+.hero-float {
+  animation: heroFloatY 6.5s ease-in-out infinite;
+}
+
+.hero-float-slow {
+  animation: heroFloatSlow 5.4s ease-in-out infinite;
+}
+
+.hero-float-delayed {
+  animation: heroFloatSlow 5.8s ease-in-out 0.9s infinite;
+}
+
+.hero-pastel-bg {
+  background-color: #dcebff;
+  background-image:
+    radial-gradient(
+      circle at 12% 24%,
+      rgba(169, 211, 255, 0.92) 0%,
+      transparent 48%
+    ),
+    radial-gradient(
+      circle at 52% 14%,
+      rgba(231, 213, 255, 0.9) 0%,
+      transparent 52%
+    ),
+    radial-gradient(
+      circle at 90% 42%,
+      rgba(246, 216, 241, 0.95) 0%,
+      transparent 54%
+    ),
+    radial-gradient(
+      circle at 52% 92%,
+      rgba(220, 235, 255, 0.95) 0%,
+      transparent 55%
+    ),
+    linear-gradient(125deg, #cde3ff 0%, #dcebff 36%, #e7d5ff 68%, #f6d8f1 100%);
+}
+
+.dark .hero-pastel-bg {
+  background-color: #0b1124;
+  background-image:
+    radial-gradient(
+      circle at 14% 24%,
+      rgba(37, 99, 235, 0.24) 0%,
+      transparent 48%
+    ),
+    radial-gradient(
+      circle at 52% 14%,
+      rgba(124, 58, 237, 0.2) 0%,
+      transparent 52%
+    ),
+    radial-gradient(
+      circle at 88% 42%,
+      rgba(219, 39, 119, 0.16) 0%,
+      transparent 52%
+    ),
+    linear-gradient(125deg, #090e1f 0%, #101733 52%, #18132d 100%);
+}
+
+.hero-cta-btn {
+  background-image: linear-gradient(135deg, #3b82f6 0%, #2563eb 52%, #1d4ed8 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 12px 26px -6px rgba(37, 99, 235, 0.48);
+  transition:
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 200ms ease,
+    filter 200ms ease;
+}
+
+.hero-cta-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.04);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 16px 32px -6px rgba(37, 99, 235, 0.6);
+}
+
+.hero-cta-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   Unified Fintech Pastel Surface & Elevation Tokens (Light & Dark Mode)
+   Matches the approved Login Page (#DCEBFF, #E7D5FF, #F6D8F1, #2563EB, #101A45)
+   ========================================================================== */
+
+.fintech-card {
+  background-color: rgba(255, 255, 255, 0.9);
+  border-color: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 20px 48px -18px rgba(16, 26, 69, 0.12),
+    0 2px 8px -2px rgba(16, 26, 69, 0.04);
+}
+
+.dark .fintech-card {
+  background-color: rgba(18, 22, 41, 0.86);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 20px 50px -18px rgba(0, 0, 0, 0.65);
+}
+
+.fintech-input {
+  background-color: rgba(248, 250, 252, 0.85);
+  border-color: #e2e8f0;
+  color: #101a45;
+  transition:
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.fintech-input:focus {
+  background-color: #ffffff;
+  border-color: #2563eb;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.dark .fintech-input {
+  background-color: rgba(15, 23, 42, 0.72);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #f8fafc;
+}
+
+.dark .fintech-input:focus {
+  background-color: rgba(15, 23, 42, 0.95);
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
+}
+
+/* ==========================================================================
+   Glossy Glassmorphic & Specular Texture System (Light & Dark Mode)
+   ========================================================================== */
+
+.glossy-app-bg {
+  background-color: #eef3f8;
+  background-image:
+    radial-gradient(
+      circle at 12% 10%,
+      rgba(16, 185, 129, 0.12) 0%,
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 88% 18%,
+      rgba(99, 102, 241, 0.11) 0%,
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 50% 95%,
+      rgba(14, 165, 233, 0.09) 0%,
+      transparent 45%
+    ),
+    linear-gradient(180deg, #f8fafc 0%, #edf2f7 100%);
+}
+
+.dark .glossy-app-bg {
+  background-color: #07090e;
+  background-image:
+    radial-gradient(
+      circle at 15% 12%,
+      rgba(99, 102, 241, 0.16) 0%,
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 86% 22%,
+      rgba(16, 185, 129, 0.13) 0%,
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 50% 95%,
+      rgba(6, 182, 212, 0.08) 0%,
+      transparent 45%
+    ),
+    linear-gradient(180deg, #090b10 0%, #05070b 100%);
+}
+
+/* Micro-grain glossy texture overlay */
+.glossy-noise {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+}
+
+/* Glossy surface cards (enhances all rounded-2xl card surfaces consistently) */
+.glossy-card,
+.rounded-2xl.bg-white {
+  background-color: rgba(255, 255, 255, 0.78);
+  background-image: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(255, 255, 255, 0.42) 48%,
+    rgba(241, 245, 249, 0.58) 100%
+  );
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(148, 163, 184, 0.14),
+    0 12px 32px -16px rgba(15, 23, 42, 0.14),
+    0 2px 6px -1px rgba(15, 23, 42, 0.05);
+}
+
+.glossy-surface {
+  background-color: rgba(255, 255, 255, 0.74);
+  background-image: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.85) 0%,
+    rgba(255, 255, 255, 0.35) 55%,
+    rgba(241, 245, 249, 0.52) 100%
+  );
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 8px 24px -12px rgba(15, 23, 42, 0.1);
+}
+
+/* Specular hover glint on interactive cards (clipped via border-radius without overflow:hidden so chart tooltips stay unclipped) */
+.os-card,
+.glossy-card {
+  position: relative;
+}
+
+.os-card::before,
+.glossy-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: linear-gradient(
+    115deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.42) 50%,
+    transparent 76%
+  );
+  background-size: 240% 100%;
+  background-position: 180% 0;
+  transition: background-position 700ms cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 1;
+}
+
+.os-card:hover::before,
+.glossy-card:hover::before {
+  background-position: -80% 0;
+}
+
+/* Glossy primary buttons & pills */
+.glossy-btn {
+  position: relative;
+  overflow: hidden;
+  background-image: linear-gradient(135deg, #3b82f6 0%, #2563eb 52%, #1d4ed8 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    0 10px 22px -8px rgba(37, 99, 235, 0.55);
+  transition:
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms ease,
+    filter 180ms ease;
+}
+
+.glossy-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    0 14px 26px -8px rgba(37, 99, 235, 0.65);
+}
+
+.glossy-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.glossy-pill {
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.45) 0%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 2px 6px -2px rgba(15, 23, 42, 0.12);
+}
+
+.glossy-input {
+  background-color: rgba(255, 255, 255, 0.75);
+  box-shadow:
+    inset 0 1px 2px rgba(15, 23, 42, 0.06),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(8px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .os-enter,
   .os-fade,
-  .os-orb {
+  .os-orb,
+  .hud-wave-sweep,
+  .hud-slice-jitter,
+  .hud-ghost-shift,
+  .hud-progress-bar,
+  .hud-status-pulse,
+  .hud-glint-sweep::after,
+  .hero-float,
+  .hero-float-slow,
+  .hero-float-delayed {
     animation: none !important;
   }
-  .os-card {
+  .os-card,
+  .os-card::before,
+  .glossy-card::before,
+  .glossy-btn,
+  .hero-cta-btn {
     transition: none !important;
   }
   .os-card:hover {
@@ -105,22 +615,78 @@
 }
 
 .dark body {
-  background-color: #090b10;
+  background-color: #07090e;
   color: #e2e8f0;
 }
 
 /* Surfaces */
 .dark .bg-white {
-  background-color: #12151e;
+  background-color: rgba(18, 21, 30, 0.8);
+}
+
+.dark .glossy-card,
+.dark .rounded-2xl.bg-white {
+  background-color: rgba(18, 22, 32, 0.78);
+  background-image: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(255, 255, 255, 0.02) 45%,
+    rgba(0, 0, 0, 0.18) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    0 18px 42px -18px rgba(0, 0, 0, 0.72);
+}
+
+.dark .glossy-surface {
+  background-color: rgba(15, 19, 28, 0.76);
+  background-image: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.07) 0%,
+    rgba(255, 255, 255, 0.015) 55%,
+    rgba(0, 0, 0, 0.2) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 14px 36px -16px rgba(0, 0, 0, 0.7);
+}
+
+.dark .os-card::before,
+.dark .glossy-card::before {
+  background-image: linear-gradient(
+    115deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.1) 50%,
+    transparent 76%
+  );
+}
+
+.dark .glossy-pill {
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.12) 0%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 4px 12px -4px rgba(0, 0, 0, 0.5);
+}
+
+.dark .glossy-input {
+  background-color: rgba(11, 14, 22, 0.78);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.45),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .dark .bg-slate-50,
 .dark .bg-slate-50\/70 {
-  background-color: #0d1017;
+  background-color: rgba(13, 16, 23, 0.75);
 }
 
 .dark .bg-slate-100 {
-  background-color: #181c28;
+  background-color: rgba(24, 28, 40, 0.8);
 }
 
 .dark .hover\:bg-slate-50:hover {
@@ -133,7 +699,7 @@
 
 /* Borders & Dividers */
 .dark .border-slate-200 {
-  border-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.09);
 }
 
 .dark .border-slate-300 {
@@ -211,7 +777,7 @@
 .dark input,
 .dark select,
 .dark textarea {
-  background-color: #0d1017;
+  background-color: rgba(13, 16, 23, 0.85);
   border-color: rgba(255, 255, 255, 0.14);
   color: #f1f5f9;
 }
@@ -228,9 +794,11 @@
 
 /* OS-style card glow on hover in dark mode */
 .dark .os-card:hover {
-  border-color: rgba(129, 140, 248, 0.28);
-  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65),
-    0 0 0 1px rgba(129, 140, 248, 0.12);
+  border-color: rgba(129, 140, 248, 0.32);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 16px 36px -14px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(129, 140, 248, 0.14);
 }
 
 /* Recharts dark mode support */
@@ -243,8 +811,9 @@
 }
 
 .dark .recharts-default-tooltip {
-  background-color: #171b26 !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
+  background-color: rgba(23, 27, 38, 0.92) !important;
+  backdrop-filter: blur(12px) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
   color: #f1f5f9 !important;
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5) !important;
 }

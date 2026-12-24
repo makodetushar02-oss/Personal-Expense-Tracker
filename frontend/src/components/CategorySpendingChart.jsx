@@ -10,13 +10,13 @@ import { buildCategorySpendingData } from '../utils/chartData'
 import { formatINR } from '../utils/formatCurrency'
 
 const CATEGORY_COLORS = [
-  '#10b981',
-  '#3b82f6',
-  '#f59e0b',
-  '#8b5cf6',
-  '#f43f5e',
-  '#06b6d4',
+  '#2563eb',
+  '#7c3aed',
   '#ec4899',
+  '#06b6d4',
+  '#10b981',
+  '#f59e0b',
+  '#f43f5e',
   '#64748b',
 ]
 
@@ -28,25 +28,25 @@ function CategorySpendingChart({ transactions }) {
   const totalSpent = data.reduce((sum, item) => sum + item.amount, 0)
 
   return (
-    <div className="os-card rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-white/8 dark:bg-[#12151e]">
+    <div className="os-card fintech-card h-full rounded-[24px] border p-6">
       <div className="mb-4 flex items-center justify-between gap-2">
         <div>
-          <h3 className="text-lg font-semibold text-slate-900">
+          <h3 className="text-lg font-bold tracking-tight text-[#101A45] dark:text-white">
             Category Spending
           </h3>
-          <p className="text-xs text-slate-500">
-            Breakdown of expenses by category
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Expense distribution
           </p>
         </div>
         {data.length > 0 && (
-          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 dark:bg-white/5 dark:text-slate-200">
+          <span className="rounded-full bg-[#DCEBFF] px-3 py-1 text-xs font-bold text-[#2563EB] dark:bg-blue-500/20 dark:text-blue-300">
             {formatINR(totalSpent)}
           </span>
         )}
       </div>
 
       {data.length === 0 ? (
-        <div className="flex h-64 items-center justify-center text-sm text-slate-500">
+        <div className="flex h-64 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200/80 bg-slate-50/50 text-center text-sm text-slate-500 dark:border-white/10 dark:bg-white/3 dark:text-slate-400">
           Add an expense transaction to see category breakdown.
         </div>
       ) : (
@@ -58,8 +58,8 @@ function CategorySpendingChart({ transactions }) {
                 dataKey="amount"
                 nameKey="category"
                 cx="50%"
-                cy="50%"
-                innerRadius={52}
+                cy="48%"
+                innerRadius={54}
                 outerRadius={84}
                 paddingAngle={3}
               >
@@ -73,8 +73,9 @@ function CategorySpendingChart({ transactions }) {
               <Tooltip
                 formatter={(value) => [formatINR(value), 'Spent']}
                 contentStyle={{
-                  borderRadius: '0.75rem',
+                  borderRadius: '1rem',
                   borderColor: '#e2e8f0',
+                  boxShadow: '0 12px 28px -10px rgba(16, 26, 69, 0.16)',
                 }}
               />
               <Legend wrapperStyle={{ fontSize: '12px' }} />
