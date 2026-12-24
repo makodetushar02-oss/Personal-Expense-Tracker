@@ -211,7 +211,7 @@ export async function changeAccountPassword({
   const user = await findUserByEmail(userSummary.email)
   const isMatch = await bcrypt.compare(currentPassword, user.password)
   if (!isMatch) {
-    throw createAuthError('Current password is incorrect.', 401)
+    throw createAuthError('Current password is incorrect.', 400)
   }
 
   const hashedPassword = await bcrypt.hash(

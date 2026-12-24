@@ -42,24 +42,25 @@ personal-expense-tracker/
    TRUST_PROXY_HOPS=0
    DATABASE_URL=postgresql://postgres:your_password@localhost:5432/expense_tracker
    PGSSL=false
+   APP_TIMEZONE=Asia/Kolkata
    JWT_SECRET=your_long_random_secret
    JWT_ACCESS_TTL=10m
    BCRYPT_ROUNDS=12
    OTP_SECRET=another_long_random_secret
-   SMTP_HOST=smtp.example.com
-   SMTP_PORT=587
-   SMTP_SECURE=false
-   SMTP_USER=your_smtp_username
-   SMTP_PASSWORD=your_smtp_password
-   AUTH_EMAIL_FROM=Personal Expense Tracker <no-reply@example.com>
+   # SMTP_HOST=smtp.example.com
+   # SMTP_PORT=587
+   # SMTP_SECURE=false
+   # SMTP_USER=your_smtp_username
+   # SMTP_PASSWORD=your_smtp_password
+   # AUTH_EMAIL_FROM=Personal Expense Tracker <no-reply@example.com>
    ```
-   Configure SMTP credentials for your email provider and use separate, randomly generated `JWT_SECRET` and `OTP_SECRET` values of at least 32 characters. Authentication codes are emailed, expire after 10 minutes, and are limited to five verification attempts. Access tokens stay in memory; rotating refresh tokens use HttpOnly cookies.
+   Without SMTP settings, local development signs you in without a code and password reset is unavailable. To enable both, uncomment and fill in the SMTP lines. Use separate, randomly generated `JWT_SECRET` and `OTP_SECRET` values of at least 32 characters. Authentication codes are emailed, expire after 10 minutes, and are limited to five verification attempts. Access tokens stay in memory; rotating refresh tokens use HttpOnly cookies.
 3. Start the API server:
    ```bash
    npm run dev
    ```
 
-### 2. Frontend
+### 3. Frontend
 1. Navigate to `frontend/` and install dependencies:
    ```bash
    cd frontend
@@ -76,7 +77,7 @@ personal-expense-tracker/
 
 ## Running Tests & Checks
 
-- **Backend unit tests:** `cd backend && npm test`
+- **Backend tests:** `cd backend && npm test` (needs `DATABASE_URL` pointing to a test database)
 - **Frontend unit tests:** `cd frontend && npm test`
 - **Frontend lint & build:** `cd frontend && npm run lint && npm run build`
 

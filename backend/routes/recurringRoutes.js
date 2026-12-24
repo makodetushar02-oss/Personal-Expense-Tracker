@@ -9,7 +9,7 @@ import {
 } from '../models/RecurringTransaction.js'
 import { isValidUuid } from '../validators/idValidator.js'
 import { validateRecurringInput } from '../validators/recurringValidator.js'
-import { getLocalDateString } from '../utils/dateUtils.js'
+import { getAppDateString } from '../utils/dateUtils.js'
 
 const router = express.Router()
 
@@ -43,7 +43,7 @@ router.post('/', async (req, res, next) => {
 
 router.post('/process', async (req, res, next) => {
   try {
-    const asOfDate = getLocalDateString()
+    const asOfDate = getAppDateString()
     const result = await processDueRecurring(req.userId, asOfDate)
     res.status(200).json({ data: result })
   } catch (err) {
@@ -57,7 +57,10 @@ router.patch('/:id/toggle', async (req, res, next) => {
       return res.status(400).json({ message: 'Invalid recurring rule ID.' })
     }
 
-    const isActive = Boolean(req.body?.isActive)
+    const isActive = req.body?.isActive
+    if (typeof isActive !== 'boolean') {
+      return res.status(400).json({ message: 'isActive must be true or false.' })
+    }
     const updated = await toggleRecurringActive(req.params.id, req.userId, isActive)
     if (!updated) {
       return res.status(404).json({ message: 'Recurring rule not found.' })

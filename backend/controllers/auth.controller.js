@@ -19,7 +19,10 @@ import {
   setRefreshTokenCookie,
 } from '../utils/cookies.js'
 import { generateOpaqueToken } from '../utils/crypto.js'
-import { sendPasswordResetEmail } from '../services/emailService.js'
+import {
+  isOtpEmailConfigured,
+  sendPasswordResetEmail,
+} from '../services/emailService.js'
 import {
   validateChangePasswordInput,
   validateForgotPasswordInput,
@@ -97,7 +100,8 @@ export async function refresh(req, res, next) {
 
     res.status(200).json({ accessToken, csrfToken, user })
   } catch (err) {
-    clearRefreshTokenCookie(res)
+    // Keep the cookie on temporary server errors so the user stays signed in.
+    if (err.statusCode === 401) clearRefreshTokenCookie(res)
     next(err)
   }
 }
@@ -151,15 +155,20 @@ export async function forgotPassword(req, res, next) {
       return res.status(400).json({ message: errors[0], errors })
     }
 
+    // Checked before the account lookup so the answer is the same for any email.
+    if (!isOtpEmailConfigured()) {
+      return res.status(503).json({
+        message: 'Password reset email is not set up on this server.',
+      })
+    }
+
     const reset = await requestPasswordReset(data.email)
     if (reset.issued) {
       try {
         await sendPasswordResetEmail(data.email, reset.rawResetToken)
       } catch (error) {
-        console.error('Failed to send password reset email:', error)
-        return res.status(503).json({
-          message: 'Could not send password reset email. Please try again later.',
-        })
+        // Still answer generically: a different reply would reveal the account.
+        console.error('Failed to send password reset email:', error.message)
       }
     }
     res.status(200).json({

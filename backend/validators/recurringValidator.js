@@ -2,6 +2,7 @@ import { isValidCalendarDate } from '../utils/dateUtils.js'
 import {
   EXPENSE_CATEGORIES,
   INCOME_CATEGORIES,
+  MAX_AMOUNT,
 } from './transactionValidator.js'
 
 export const RECURRING_FREQUENCIES = ['daily', 'weekly', 'monthly', 'yearly']
@@ -18,8 +19,8 @@ export function validateRecurringInput(body) {
   }
 
   const amount = Number(body?.amount)
-  if (!Number.isFinite(amount) || amount <= 0) {
-    errors.push('Amount must be a number greater than 0.')
+  if (!Number.isFinite(amount) || amount < 0.01 || amount > MAX_AMOUNT) {
+    errors.push(`Amount must be between 0.01 and ${MAX_AMOUNT}.`)
   }
 
   const type = body?.type

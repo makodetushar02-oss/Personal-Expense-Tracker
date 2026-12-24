@@ -6,8 +6,9 @@ import {
   findBudgetsByUserAndMonth,
   upsertBudget,
 } from '../models/Budget.js'
+import { MAX_AMOUNT } from '../validators/transactionValidator.js'
 import { isValidUuid } from '../validators/idValidator.js'
-import { getLocalMonthString, isValidYearMonth } from '../utils/dateUtils.js'
+import { getAppDateString, isValidYearMonth } from '../utils/dateUtils.js'
 
 const router = express.Router()
 
@@ -18,7 +19,7 @@ router.get('/', async (req, res, next) => {
     const month =
       typeof req.query.month === 'string' && isValidYearMonth(req.query.month)
         ? req.query.month
-        : getLocalMonthString()
+        : getAppDateString().slice(0, 7)
 
     const budgets = await findBudgetsByUserAndMonth(req.userId, month)
     res.status(200).json({ data: budgets })
@@ -44,10 +45,10 @@ router.put('/', async (req, res, next) => {
         message: `Category must be one of: ${BUDGET_CATEGORIES.join(', ')}.`,
       })
     }
-    if (!Number.isFinite(limit) || limit < 1) {
-      return res
-        .status(400)
-        .json({ message: 'Budget limit must be at least 1 INR.' })
+    if (!Number.isFinite(limit) || limit < 1 || limit > MAX_AMOUNT) {
+      return res.status(400).json({
+        message: `Budget limit must be between 1 and ${MAX_AMOUNT} INR.`,
+      })
     }
 
     const budget = await upsertBudget({

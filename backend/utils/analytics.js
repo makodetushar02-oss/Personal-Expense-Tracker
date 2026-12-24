@@ -1,12 +1,14 @@
-import { getLocalMonthString } from './dateUtils.js'
+import { getAppDateString, getLocalMonthString } from './dateUtils.js'
 
 /**
  * Computes overall totals, monthly summaries, and category-wise expense
  * breakdown from an array of transaction documents.
  * Uses integer paise math to avoid floating-point rounding errors.
  */
-export function buildTransactionSummary(transactions, referenceDate = new Date()) {
-  const currentMonth = getLocalMonthString(referenceDate)
+export function buildTransactionSummary(transactions, referenceDate) {
+  const currentMonth = referenceDate
+    ? getLocalMonthString(referenceDate)
+    : getAppDateString().slice(0, 7)
 
   let totalIncomePaise = 0
   let totalExpensesPaise = 0

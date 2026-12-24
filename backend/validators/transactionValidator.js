@@ -15,6 +15,9 @@ export const INCOME_CATEGORIES = ['Salary', 'Freelance', 'Business', 'Gift', 'Ot
 
 export { DATE_PATTERN }
 
+// Largest value a NUMERIC(12, 2) column can hold.
+export const MAX_AMOUNT = 9999999999.99
+
 /**
  * Validates and normalizes an incoming transaction payload.
  * Returns { errors, data } so route handlers stay clean and consistent.
@@ -28,8 +31,8 @@ export function validateTransactionInput(body) {
   }
 
   const amount = Number(body?.amount)
-  if (!Number.isFinite(amount) || amount <= 0) {
-    errors.push('Amount must be a number greater than 0.')
+  if (!Number.isFinite(amount) || amount < 0.01 || amount > MAX_AMOUNT) {
+    errors.push(`Amount must be between 0.01 and ${MAX_AMOUNT}.`)
   }
 
   const type = body?.type

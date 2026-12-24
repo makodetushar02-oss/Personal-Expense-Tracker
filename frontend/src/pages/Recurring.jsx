@@ -6,7 +6,7 @@ import {
   deleteRecurringTransaction,
   processDueRecurringTransactions,
   toggleRecurringTransaction,
-} from '../utils/api'
+} from '../services/api'
 import { formatINR } from '../utils/formatCurrency'
 import { getLocalDateString } from '../utils/dateUtils'
 
@@ -127,7 +127,7 @@ function Recurring({ rules, setRules, onTransactionsCreated }) {
     }
   }
 
-  const today = getTodayDate()
+  const today = getLocalDateString()
   const dueCount = rules.filter(
     (r) => r.isActive && r.nextRunDate <= today
   ).length

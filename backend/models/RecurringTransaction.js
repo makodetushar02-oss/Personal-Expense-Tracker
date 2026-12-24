@@ -45,10 +45,20 @@ export async function createRecurring({
   nextRunDate,
 }) {
   const { rows } = await query(
-    `INSERT INTO recurring_transactions (user_id, title, amount, type, category, description, frequency, next_run_date)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+    `INSERT INTO recurring_transactions (user_id, title, amount, type, category, description, frequency, next_run_date, anchor_day)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
      RETURNING id, user_id, title, amount, type, category, description, frequency, next_run_date, is_active, created_at, updated_at`,
-    [userId, title, amount, type, category, description, frequency, nextRunDate]
+    [
+      userId,
+      title,
+      amount,
+      type,
+      category,
+      description,
+      frequency,
+      nextRunDate,
+      Number(nextRunDate.slice(8, 10)),
+    ]
   )
   return formatRecurringRow(rows[0])
 }
@@ -87,7 +97,7 @@ export async function processDueRecurring(userId, asOfDate) {
     await client.query('BEGIN')
 
     const { rows: dueRules } = await client.query(
-      `SELECT id, user_id, title, amount, type, category, description, frequency, next_run_date, is_active
+      `SELECT id, user_id, title, amount, type, category, description, frequency, next_run_date, anchor_day, is_active
        FROM recurring_transactions
        WHERE user_id = $1 AND is_active = TRUE AND next_run_date <= $2
        FOR UPDATE`,
@@ -138,7 +148,11 @@ export async function processDueRecurring(userId, asOfDate) {
           })
         }
 
-        currentRunDate = advanceDateByFrequency(currentRunDate, rule.frequency)
+        currentRunDate = advanceDateByFrequency(
+          currentRunDate,
+          rule.frequency,
+          rule.anchor_day
+        )
         runs += 1
       }
 

@@ -72,6 +72,19 @@ export function getLocalMonthString(date = new Date()) {
   return `${year}-${month}`
 }
 
+/**
+ * Today's date (YYYY-MM-DD) in the app's timezone. Hosted servers usually run
+ * in UTC, which is still "yesterday" in India until 05:30.
+ */
+export function getAppDateString(date = new Date()) {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: process.env.APP_TIMEZONE || 'Asia/Kolkata',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(date)
+}
+
 function formatParts(year, month, day) {
   return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
 }
@@ -80,7 +93,7 @@ function formatParts(year, month, day) {
  * Advances a validated YYYY-MM-DD date string by one recurring frequency period.
  * Clamps month-end dates (e.g. Jan 31 -> Feb 28/29, Feb 29 -> Feb 28) instead of overflowing.
  */
-export function advanceDateByFrequency(dateStr, frequency) {
+export function advanceDateByFrequency(dateStr, frequency, anchorDay) {
   if (!isValidCalendarDate(dateStr)) {
     throw new Error(`Invalid calendar date: ${dateStr}`)
   }
@@ -101,13 +114,13 @@ export function advanceDateByFrequency(dateStr, frequency) {
     const totalMonths = year * 12 + (month - 1) + 1
     const targetYear = Math.floor(totalMonths / 12)
     const targetMonth = (totalMonths % 12) + 1
-    const clampedDay = Math.min(day, getDaysInMonth(targetYear, targetMonth))
+    const clampedDay = Math.min(anchorDay || day, getDaysInMonth(targetYear, targetMonth))
     return formatParts(targetYear, targetMonth, clampedDay)
   }
 
   if (frequency === 'yearly') {
     const targetYear = year + 1
-    const clampedDay = Math.min(day, getDaysInMonth(targetYear, month))
+    const clampedDay = Math.min(anchorDay || day, getDaysInMonth(targetYear, month))
     return formatParts(targetYear, month, clampedDay)
   }
 

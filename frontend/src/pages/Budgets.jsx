@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AlertTriangle, Trash2, Wallet } from 'lucide-react'
 import { EXPENSE_CATEGORIES } from '../data/categories'
-import { deleteBudget, fetchBudgets, saveBudget } from '../utils/api'
+import { deleteBudget, fetchBudgets, saveBudget } from '../services/api'
 import { calculateBudgetUtilization } from '../utils/budgetCalculations'
 import { formatINR } from '../utils/formatCurrency'
 
@@ -34,7 +34,7 @@ function getCurrentMonth() {
  * Budgets page for setting monthly/category budgets, tracking utilization,
  * and surfacing warnings when spending approaches or exceeds limits.
  */
-function Budgets({ transactions }) {
+function Budgets({ transactions, onBudgetsChange }) {
   const [month, setMonth] = useState(getCurrentMonth)
   const [budgets, setBudgets] = useState([])
   const [category, setCategory] = useState('Overall')
@@ -52,6 +52,7 @@ function Budgets({ transactions }) {
         if (isMounted) {
           setBudgets(data)
           setError('')
+          onBudgetsChange?.(month, data)
         }
       } catch (err) {
         if (isMounted) setError(err.message || 'Failed to load budgets.')
@@ -64,7 +65,7 @@ function Budgets({ transactions }) {
     return () => {
       isMounted = false
     }
-  }, [month])
+  }, [month, onBudgetsChange])
 
   async function handleSave(e) {
     e.preventDefault()
@@ -82,12 +83,12 @@ function Budgets({ transactions }) {
         category,
         limit: Math.round(numericLimit * 100) / 100,
       })
-      setBudgets((prev) => {
-        const exists = prev.some((b) => b.category === saved.category)
-        return exists
-          ? prev.map((b) => (b.category === saved.category ? saved : b))
-          : [...prev, saved]
-      })
+      const exists = budgets.some((b) => b.category === saved.category)
+      const next = exists
+        ? budgets.map((b) => (b.category === saved.category ? saved : b))
+        : [...budgets, saved]
+      setBudgets(next)
+      onBudgetsChange?.(month, next)
       setLimit('')
     } catch (err) {
       setError(err.message || 'Failed to save budget.')
@@ -99,7 +100,9 @@ function Budgets({ transactions }) {
   async function handleDelete(id) {
     try {
       await deleteBudget(id)
-      setBudgets((prev) => prev.filter((b) => b.id !== id))
+      const next = budgets.filter((b) => b.id !== id)
+      setBudgets(next)
+      onBudgetsChange?.(month, next)
     } catch (err) {
       setError(err.message || 'Failed to delete budget.')
     }
@@ -125,7 +128,7 @@ function Budgets({ transactions }) {
         <input
           type="month"
           value={month}
-          onChange={(e) => setMonth(e.target.value)}
+          onChange={(e) => e.target.value && setMonth(e.target.value)}
           aria-label="Select budget month"
           className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
         />

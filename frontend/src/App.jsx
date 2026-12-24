@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
@@ -34,6 +34,13 @@ function App() {
   )
   const [currentMonth] = useState(() => getLocalMonthString())
   const [todayDate] = useState(() => getLocalDateString())
+
+  const handleBudgetsChange = useCallback(
+    (month, list) => {
+      if (month === currentMonth) setBudgets(list)
+    },
+    [currentMonth]
+  )
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
@@ -90,6 +97,9 @@ function App() {
   }, [user])
 
   function handleAuthSuccess(session) {
+    setTransactions([])
+    setBudgets([])
+    setRecurringRules([])
     applyAuthSession(session)
     setApiError('')
   }
@@ -238,7 +248,12 @@ function App() {
           />
           <Route
             path="/budgets"
-            element={<Budgets transactions={transactions} />}
+            element={
+              <Budgets
+                transactions={transactions}
+                onBudgetsChange={handleBudgetsChange}
+              />
+            }
           />
           <Route
             path="/recurring"

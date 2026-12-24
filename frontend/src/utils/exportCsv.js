@@ -1,7 +1,9 @@
 import { getLocalDateString } from './dateUtils'
 
 function escapeCsvCell(value) {
-  const str = String(value ?? '')
+  let str = String(value ?? '')
+  // Stop spreadsheet apps from running user text as a formula.
+  if (typeof value === 'string' && /^[=+\-@\t\r]/.test(str)) str = `'${str}`
   return `"${str.replace(/"/g, '""')}"`
 }
 

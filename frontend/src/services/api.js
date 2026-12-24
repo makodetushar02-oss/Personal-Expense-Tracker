@@ -95,9 +95,17 @@ async function performSessionRefresh() {
   return result.payload
 }
 
+// Tabs share one refresh cookie, so let only one tab rotate it at a time.
+function refreshAcrossTabs() {
+  if (globalThis.navigator?.locks) {
+    return navigator.locks.request('pet-auth-refresh', performSessionRefresh)
+  }
+  return performSessionRefresh()
+}
+
 export function refreshSession() {
   if (!refreshPromise) {
-    refreshPromise = performSessionRefresh().finally(() => {
+    refreshPromise = refreshAcrossTabs().finally(() => {
       refreshPromise = null
     })
   }
