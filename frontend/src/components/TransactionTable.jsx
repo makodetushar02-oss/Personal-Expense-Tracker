@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { Pencil, Search, Trash2 } from 'lucide-react'
+import { Pencil, ReceiptText, Search, Trash2 } from 'lucide-react'
 import { ALL_CATEGORIES } from '../data/categories'
 import { formatINR } from '../utils/formatCurrency'
 
 /**
- * Reusable transaction table with optional search, category/date filters,
- * and edit/delete actions.
+ * Reusable transaction ledger table with search, category/date filters,
+ * pastel category badges, and edit/delete actions.
  */
 function TransactionTable({
   transactions,
@@ -13,6 +13,7 @@ function TransactionTable({
   showFilters = true,
   showActions = true,
   limit = null,
+  headerAction = null,
   onEdit,
   onDelete,
 }) {
@@ -53,25 +54,31 @@ function TransactionTable({
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white shadow-xs">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-6 py-4">
-        <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
-        <span className="text-xs font-medium text-slate-500">
-          Showing {visibleTransactions.length} of {transactions.length}
-        </span>
+    <div className="fintech-card overflow-hidden rounded-[24px] border">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/70 px-6 py-4 dark:border-white/10">
+        <div className="flex items-center gap-2.5">
+          <h3 className="text-lg font-bold tracking-tight text-[#101A45] dark:text-white">
+            {title}
+          </h3>
+          <span className="rounded-full bg-[#DCEBFF] px-2.5 py-0.5 text-[11px] font-semibold text-[#2563EB] dark:bg-blue-500/20 dark:text-blue-300">
+            {visibleTransactions.length} of {transactions.length}
+          </span>
+        </div>
+
+        {headerAction}
       </div>
 
       {showFilters && (
-        <div className="grid grid-cols-1 gap-3 border-b border-slate-200 bg-slate-50/70 px-6 py-4 sm:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 border-b border-slate-200/70 bg-slate-50/60 px-6 py-4 sm:grid-cols-4 dark:border-white/10 dark:bg-white/3">
           <div className="relative sm:col-span-2">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by title or description..."
+              placeholder="Search title or note..."
               aria-label="Search transactions"
-              className="w-full rounded-xl border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="fintech-input w-full rounded-xl border py-2 pl-10 pr-3 text-sm placeholder:text-slate-400"
             />
           </div>
 
@@ -79,7 +86,7 @@ function TransactionTable({
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
             aria-label="Filter by category"
-            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+            className="fintech-input w-full rounded-xl border px-3 py-2 text-sm"
           >
             <option value="All">All Categories</option>
             {ALL_CATEGORIES.map((cat) => (
@@ -95,13 +102,13 @@ function TransactionTable({
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
               aria-label="Filter by date"
-              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="fintech-input w-full rounded-xl border px-3 py-2 text-sm"
             />
             {hasActiveFilters && (
               <button
                 type="button"
                 onClick={clearFilters}
-                className="shrink-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                className="shrink-0 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-[#2563EB] hover:bg-blue-50 dark:border-white/12 dark:bg-white/5 dark:text-blue-400"
               >
                 Clear
               </button>
@@ -111,47 +118,62 @@ function TransactionTable({
       )}
 
       {visibleTransactions.length === 0 ? (
-        <div className="p-8 text-center text-sm text-slate-500">
-          No matching transactions found.
+        <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
+          <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#DCEBFF] text-[#2563EB] dark:bg-blue-500/20 dark:text-blue-300">
+            <ReceiptText className="h-5 w-5" />
+          </span>
+          <p className="text-sm font-semibold text-[#101A45] dark:text-white">
+            No matching transactions
+          </p>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            {hasActiveFilters
+              ? 'Try clearing your active search or filters.'
+              : 'Add your first income or expense entry to get started.'}
+          </p>
         </div>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+            <thead className="border-b border-slate-200/70 bg-slate-50/50 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:border-white/10 dark:bg-white/3 dark:text-slate-400">
               <tr>
-                <th className="px-6 py-3 font-semibold">Date</th>
-                <th className="px-6 py-3 font-semibold">Title</th>
-                <th className="px-6 py-3 font-semibold">Category</th>
-                <th className="px-6 py-3 font-semibold text-right">Amount</th>
+                <th className="px-6 py-3">Date</th>
+                <th className="px-6 py-3">Title</th>
+                <th className="px-6 py-3">Category</th>
+                <th className="px-6 py-3 text-right">Amount</th>
                 {showActions && (
-                  <th className="px-6 py-3 font-semibold text-right">
-                    Actions
-                  </th>
+                  <th className="px-6 py-3 text-right">Actions</th>
                 )}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-100/90 dark:divide-white/6">
               {visibleTransactions.map((tx) => (
-                <tr key={tx.id} className="hover:bg-slate-50/70">
-                  <td className="whitespace-nowrap px-6 py-3.5 text-slate-600">
+                <tr
+                  key={tx.id}
+                  className="transition-colors hover:bg-blue-50/40 dark:hover:bg-white/4"
+                >
+                  <td className="whitespace-nowrap px-6 py-3.5 text-xs font-medium text-slate-500 dark:text-slate-400">
                     {tx.date}
                   </td>
                   <td className="px-6 py-3.5">
-                    <p className="font-medium text-slate-900">{tx.title}</p>
+                    <p className="font-semibold text-[#101A45] dark:text-white">
+                      {tx.title}
+                    </p>
                     {tx.description && (
-                      <p className="text-xs text-slate-500">{tx.description}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        {tx.description}
+                      </p>
                     )}
                   </td>
                   <td className="whitespace-nowrap px-6 py-3.5">
-                    <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                    <span className="inline-flex rounded-full bg-[#E7D5FF]/70 px-2.5 py-0.5 text-xs font-semibold text-[#101A45] dark:bg-indigo-500/20 dark:text-indigo-200">
                       {tx.category}
                     </span>
                   </td>
                   <td
-                    className={`whitespace-nowrap px-6 py-3.5 text-right font-semibold ${
+                    className={`whitespace-nowrap px-6 py-3.5 text-right font-bold ${
                       tx.type === 'income'
-                        ? 'text-emerald-600'
-                        : 'text-rose-600'
+                        ? 'text-emerald-600 dark:text-emerald-400'
+                        : 'text-rose-600 dark:text-rose-400'
                     }`}
                   >
                     {tx.type === 'income' ? '+' : '-'}
@@ -163,7 +185,7 @@ function TransactionTable({
                         <button
                           type="button"
                           onClick={() => onEdit(tx)}
-                          className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                          className="rounded-xl p-1.5 text-slate-500 transition-colors hover:bg-[#DCEBFF] hover:text-[#2563EB] dark:text-slate-400 dark:hover:bg-blue-500/20 dark:hover:text-blue-300"
                           aria-label={`Edit ${tx.title}`}
                         >
                           <Pencil className="h-4 w-4" />
@@ -171,7 +193,7 @@ function TransactionTable({
                         <button
                           type="button"
                           onClick={() => onDelete(tx.id)}
-                          className="rounded-lg p-1.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600"
+                          className="rounded-xl p-1.5 text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:text-slate-400 dark:hover:bg-rose-500/15 dark:hover:text-rose-400"
                           aria-label={`Delete ${tx.title}`}
                         >
                           <Trash2 className="h-4 w-4" />

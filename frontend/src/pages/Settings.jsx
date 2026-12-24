@@ -1,18 +1,33 @@
 import { useState } from 'react'
-import { Download, KeyRound, LogOut, Moon, Sun, User } from 'lucide-react'
+import { Download, KeyRound, LogOut, Moon, ShieldCheck, Sun } from 'lucide-react'
 import { changePassword } from '../services/auth.service'
 import { exportTransactionsToCsv } from '../utils/exportCsv'
 
 /**
- * Settings page for currency info (INR), user profile, theme preference,
- * security/session controls, and CSV data export.
+ * Settings page designed as a calm centered account & preference hub.
  */
-function Settings({ user, theme, onToggleTheme, transactions, onLogoutAll }) {
+function Settings({
+  user,
+  theme,
+  onToggleTheme,
+  transactions,
+  onLogoutAll,
+  isDemoMode = false,
+}) {
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [pwError, setPwError] = useState('')
   const [pwSuccess, setPwSuccess] = useState('')
   const [isUpdatingPw, setIsUpdatingPw] = useState(false)
+
+  const initial = user?.name?.trim()?.charAt(0)?.toUpperCase() || 'U'
+  const isDark = theme === 'dark'
+
+  function handleThemeSwitch(targetTheme) {
+    if (onToggleTheme && targetTheme !== theme) {
+      onToggleTheme()
+    }
+  }
 
   async function handleChangePassword(e) {
     e.preventDefault()
@@ -22,6 +37,15 @@ function Settings({ user, theme, onToggleTheme, transactions, onLogoutAll }) {
     if (!currentPassword || newPassword.length < 8) {
       setPwError(
         'Enter your current password and a new password of at least 8 characters.'
+      )
+      return
+    }
+
+    if (isDemoMode) {
+      setCurrentPassword('')
+      setNewPassword('')
+      setPwSuccess(
+        'Demo mode: password update simulated locally (not saved to a backend).'
       )
       return
     }
@@ -38,190 +62,187 @@ function Settings({ user, theme, onToggleTheme, transactions, onLogoutAll }) {
       setIsUpdatingPw(false)
     }
   }
+
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-3xl space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
-          Settings
+        <h2 className="text-2xl font-extrabold tracking-tight text-[#101A45] sm:text-[28px] dark:text-white">
+          Account & Preferences
         </h2>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-          Currency (INR), profile details, theme preference, and data export.
+        <p className="mt-1 text-sm text-[#101A45]/70 dark:text-slate-300">
+          Manage your personal profile, appearance, data exports, and session security.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 space-y-4">
-          <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-emerald-50 p-2.5 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
-              <User className="h-5 w-5" />
-            </div>
-            <div>
-              <h3 className="font-semibold text-slate-900 dark:text-slate-100">
-                Profile & Currency
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Account information
-              </p>
-            </div>
+      {/* Centered Profile Banner */}
+      <section className="fintech-card flex flex-wrap items-center justify-between gap-4 rounded-[24px] border p-6">
+        <div className="flex items-center gap-4">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#3B82F6] via-[#2563EB] to-[#7C3AED] text-xl font-extrabold text-white shadow-[0_10px_24px_-6px_rgba(37,99,235,0.45)]">
+            {initial}
           </div>
-
-          <dl className="space-y-2 text-sm">
-            <div className="flex justify-between border-b border-slate-100 pb-2 dark:border-slate-800">
-              <dt className="text-slate-500 dark:text-slate-400">Name</dt>
-              <dd className="font-medium text-slate-900 dark:text-slate-100">
-                {user?.name}
-              </dd>
-            </div>
-            <div className="flex justify-between border-b border-slate-100 pb-2 dark:border-slate-800">
-              <dt className="text-slate-500 dark:text-slate-400">Email</dt>
-              <dd className="font-medium text-slate-900 dark:text-slate-100">
-                {user?.email}
-              </dd>
-            </div>
-            <div className="flex justify-between pt-1">
-              <dt className="text-slate-500 dark:text-slate-400">Currency</dt>
-              <dd className="font-semibold text-emerald-600 dark:text-emerald-400">
-                INR (₹)
-              </dd>
-            </div>
-          </dl>
-        </section>
-
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 space-y-5">
           <div>
-            <h3 className="font-semibold text-slate-900 dark:text-slate-100">
-              Preferences & Data
+            <h3 className="text-lg font-bold text-[#101A45] dark:text-white">
+              {user?.name || 'Account User'}
+            </h3>
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              {user?.email}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <span className="rounded-full bg-[#DCEBFF] px-3.5 py-1 text-xs font-bold text-[#2563EB] dark:bg-blue-500/20 dark:text-blue-300">
+            INR (₹)
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+            <ShieldCheck className="h-3.5 w-3.5" />
+            Protected
+          </span>
+        </div>
+      </section>
+
+      {/* Preferences & Data */}
+      <section className="fintech-card divide-y divide-slate-200/70 rounded-[24px] border dark:divide-white/10">
+        <div className="flex flex-wrap items-center justify-between gap-4 p-6">
+          <div>
+            <h3 className="text-base font-bold text-[#101A45] dark:text-white">
+              Appearance Theme
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Customize appearance or export your records
+              Choose between soft pastel Light mode or midnight Dark mode
             </p>
           </div>
 
-          <div className="flex items-center justify-between rounded-xl border border-slate-200 p-3.5 dark:border-slate-800">
-            <div>
-              <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
-                Appearance Theme
-              </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Current: {theme === 'dark' ? 'Dark Mode' : 'Light Mode'}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-            >
-              {theme === 'dark' ? (
-                <>
-                  <Sun className="h-4 w-4" />
-                  <span>Switch to Light</span>
-                </>
-              ) : (
-                <>
-                  <Moon className="h-4 w-4" />
-                  <span>Switch to Dark</span>
-                </>
-              )}
-            </button>
-          </div>
-
-          <div className="flex items-center justify-between rounded-xl border border-slate-200 p-3.5 dark:border-slate-800">
-            <div>
-              <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
-                Export Transactions
-              </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                Download {transactions.length} records as CSV
-              </p>
-            </div>
-            <button
-              type="button"
-              disabled={transactions.length === 0}
-              onClick={() => exportTransactionsToCsv(transactions)}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
-            >
-              <Download className="h-4 w-4" />
-              <span>Export CSV</span>
-            </button>
-          </div>
-        </section>
-
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900 space-y-4 md:col-span-2">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="rounded-xl bg-indigo-50 p-2.5 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
-                <KeyRound className="h-5 w-5" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-slate-900 dark:text-slate-100">
-                  Security & Active Sessions
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Change your password or revoke all signed-in devices
-                </p>
-              </div>
-            </div>
-
-            {onLogoutAll && (
-              <button
-                type="button"
-                onClick={onLogoutAll}
-                className="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
-              >
-                <LogOut className="h-4 w-4" />
-                <span>Sign Out All Devices</span>
-              </button>
-            )}
-          </div>
-
-          {pwError && (
-            <div
-              role="alert"
-              className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700"
-            >
-              {pwError}
-            </div>
-          )}
-
-          {pwSuccess && (
-            <div
-              role="status"
-              className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-700"
-            >
-              {pwSuccess}
-            </div>
-          )}
-
-          <form
-            onSubmit={handleChangePassword}
-            className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+          <div
+            role="group"
+            aria-label="Appearance theme"
+            className="flex items-center gap-1 rounded-full border border-slate-200/80 bg-slate-100/80 p-1 dark:border-white/12 dark:bg-slate-900/80"
           >
-            <input
-              type="password"
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              placeholder="Current password"
-              aria-label="Current password"
-              className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
-            />
-            <input
-              type="password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="New password (8+ chars)"
-              aria-label="New password"
-              className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
-            />
             <button
-              type="submit"
-              disabled={isUpdatingPw}
-              className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+              type="button"
+              onClick={() => handleThemeSwitch('light')}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                !isDark
+                  ? 'bg-white text-[#2563EB] shadow-2xs'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
             >
-              {isUpdatingPw ? 'Updating...' : 'Update Password'}
+              <Sun className="h-3.5 w-3.5" />
+              <span>Light</span>
             </button>
-          </form>
-        </section>
-      </div>
+            <button
+              type="button"
+              onClick={() => handleThemeSwitch('dark')}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                isDark
+                  ? 'bg-[#2563EB] text-white shadow-2xs'
+                  : 'text-slate-600 hover:text-[#101A45]'
+              }`}
+            >
+              <Moon className="h-3.5 w-3.5" />
+              <span>Dark</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-4 p-6">
+          <div>
+            <h3 className="text-base font-bold text-[#101A45] dark:text-white">
+              Export Financial Records
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Download all {transactions.length} recorded transactions as a CSV file
+            </p>
+          </div>
+
+          <button
+            type="button"
+            disabled={transactions.length === 0}
+            onClick={() => exportTransactionsToCsv(transactions)}
+            className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-[#DCEBFF]/80 px-4 py-2 text-xs font-semibold text-[#2563EB] transition-colors hover:bg-[#DCEBFF] disabled:opacity-50 dark:border-blue-400/20 dark:bg-blue-500/15 dark:text-blue-300"
+          >
+            <Download className="h-4 w-4" />
+            <span>Export CSV</span>
+          </button>
+        </div>
+      </section>
+
+      {/* Security & Active Sessions */}
+      <section className="fintech-card rounded-[24px] border p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#E7D5FF] text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-300">
+              <KeyRound className="h-5 w-5" />
+            </span>
+            <div>
+              <h3 className="text-base font-bold text-[#101A45] dark:text-white">
+                Security & Active Sessions
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Update your password or revoke all signed-in devices
+              </p>
+            </div>
+          </div>
+
+          {onLogoutAll && (
+            <button
+              type="button"
+              onClick={onLogoutAll}
+              className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-4 py-2 text-xs font-semibold text-rose-600 transition-colors hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span>Sign Out All Devices</span>
+            </button>
+          )}
+        </div>
+
+        {pwError && (
+          <div
+            role="alert"
+            className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-medium text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300"
+          >
+            {pwError}
+          </div>
+        )}
+
+        {pwSuccess && (
+          <div
+            role="status"
+            className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300"
+          >
+            {pwSuccess}
+          </div>
+        )}
+
+        <form
+          onSubmit={handleChangePassword}
+          className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+        >
+          <input
+            type="password"
+            value={currentPassword}
+            onChange={(e) => setCurrentPassword(e.target.value)}
+            placeholder="Current password"
+            aria-label="Current password"
+            className="fintech-input rounded-xl border px-3.5 py-2.5 text-sm"
+          />
+          <input
+            type="password"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            placeholder="New password (8+ chars)"
+            aria-label="New password"
+            className="fintech-input rounded-xl border px-3.5 py-2.5 text-sm"
+          />
+          <button
+            type="submit"
+            disabled={isUpdatingPw}
+            className="hero-cta-btn rounded-full px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+          >
+            {isUpdatingPw ? 'Updating...' : 'Update Password'}
+          </button>
+        </form>
+      </section>
     </div>
   )
 }

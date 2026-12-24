@@ -14,7 +14,7 @@ function NotificationBell({ notifications = [] }) {
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="relative rounded-lg p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+        className="relative flex h-9 w-9 items-center justify-center rounded-full border border-white/85 bg-white/90 text-[#101A45] shadow-[0_6px_16px_-4px_rgba(16,26,69,0.12)] transition-colors hover:text-[#2563EB] dark:border-white/15 dark:bg-slate-900/85 dark:text-slate-200 dark:hover:text-blue-400"
         aria-label="Notifications"
       >
         <Bell className="h-4 w-4" />
@@ -32,9 +32,9 @@ function NotificationBell({ notifications = [] }) {
             onClick={() => setIsOpen(false)}
             aria-hidden="true"
           />
-          <div className="absolute right-0 z-40 mt-2 w-80 rounded-2xl border border-slate-200 bg-white p-3 shadow-lg dark:border-slate-700 dark:bg-slate-900">
-            <div className="mb-2 flex items-center justify-between border-b border-slate-100 pb-2 dark:border-slate-800">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+          <div className="fintech-card absolute right-0 z-40 mt-2 w-80 rounded-[20px] border p-3.5 shadow-xl">
+            <div className="mb-2 flex items-center justify-between border-b border-slate-200/70 pb-2 dark:border-white/10">
+              <p className="text-xs font-semibold uppercase tracking-wide text-[#101A45]/70 dark:text-slate-300">
                 Notifications ({notifications.length})
               </p>
             </div>

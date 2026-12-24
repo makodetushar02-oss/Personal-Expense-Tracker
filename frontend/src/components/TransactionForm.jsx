@@ -90,32 +90,35 @@ function TransactionForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-5"
+      className="fintech-card rounded-[24px] border p-6 space-y-4"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="space-y-3">
         <div>
-          <h3 className="text-lg font-semibold text-slate-900">
-            {isEditing ? 'Edit Transaction' : 'Add Transaction'}
+          <h3 className="text-lg font-bold tracking-tight text-[#101A45] dark:text-white">
+            {isEditing ? 'Edit Entry' : 'Quick Entry'}
           </h3>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             {isEditing
-              ? 'Update the selected transaction details below'
-              : 'Record a new income or expense in INR (₹)'}
+              ? 'Update the selected transaction details'
+              : 'Add an income or expense in INR (₹)'}
           </p>
         </div>
 
-        <div className="inline-flex rounded-xl bg-slate-100 p-1" role="group">
+        <div
+          className="grid grid-cols-2 rounded-full border border-slate-200/80 bg-slate-100/80 p-1 dark:border-white/10 dark:bg-slate-900/70"
+          role="group"
+        >
           {['expense', 'income'].map((option) => (
             <button
               key={option}
               type="button"
               onClick={() => handleTypeChange(option)}
-              className={`rounded-lg px-4 py-1.5 text-sm font-medium capitalize transition-colors ${
+              className={`rounded-full py-1.5 text-xs font-semibold capitalize transition-all ${
                 type === option
                   ? option === 'income'
-                    ? 'bg-emerald-600 text-white shadow-xs'
-                    : 'bg-rose-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-gradient-to-r from-[#3B82F6] to-[#2563EB] text-white shadow-xs'
+                    : 'bg-gradient-to-r from-rose-500 to-pink-600 text-white shadow-xs'
+                  : 'text-slate-600 hover:text-[#101A45] dark:text-slate-400 dark:hover:text-white'
               }`}
             >
               {option}
@@ -127,17 +130,17 @@ function TransactionForm({
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700"
+          className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300"
         >
           {error}
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="space-y-3.5">
         <div>
           <label
             htmlFor="tx-title"
-            className="block text-sm font-medium text-slate-700"
+            className="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
           >
             Title
           </label>
@@ -149,33 +152,51 @@ function TransactionForm({
             placeholder={
               type === 'income' ? 'e.g. Monthly Salary' : 'e.g. Grocery Shopping'
             }
-            className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+            className="fintech-input mt-1.5 w-full rounded-xl border px-3.5 py-2.5 text-sm placeholder:text-slate-400"
           />
         </div>
 
-        <div>
-          <label
-            htmlFor="tx-amount"
-            className="block text-sm font-medium text-slate-700"
-          >
-            Amount (₹)
-          </label>
-          <input
-            id="tx-amount"
-            type="number"
-            min="0.01"
-            step="0.01"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            placeholder="0.00"
-            className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
-          />
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label
+              htmlFor="tx-amount"
+              className="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
+            >
+              Amount (₹)
+            </label>
+            <input
+              id="tx-amount"
+              type="number"
+              min="0.01"
+              step="0.01"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              placeholder="0.00"
+              className="fintech-input mt-1.5 w-full rounded-xl border px-3.5 py-2.5 text-sm placeholder:text-slate-400"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="tx-date"
+              className="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
+            >
+              Date
+            </label>
+            <input
+              id="tx-date"
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              className="fintech-input mt-1.5 w-full rounded-xl border px-3.5 py-2.5 text-sm"
+            />
+          </div>
         </div>
 
         <div>
           <label
             htmlFor="tx-category"
-            className="block text-sm font-medium text-slate-700"
+            className="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
           >
             Category
           </label>
@@ -183,7 +204,7 @@ function TransactionForm({
             id="tx-category"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+            className="fintech-input mt-1.5 w-full rounded-xl border px-3.5 py-2.5 text-sm"
           >
             {categories.map((cat) => (
               <option key={cat} value={cat}>
@@ -195,46 +216,30 @@ function TransactionForm({
 
         <div>
           <label
-            htmlFor="tx-date"
-            className="block text-sm font-medium text-slate-700"
+            htmlFor="tx-description"
+            className="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
           >
-            Date
+            Note <span className="font-normal lowercase text-slate-400">(optional)</span>
           </label>
           <input
-            id="tx-date"
-            type="date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+            id="tx-description"
+            type="text"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Add a short note..."
+            className="fintech-input mt-1.5 w-full rounded-xl border px-3.5 py-2.5 text-sm placeholder:text-slate-400"
           />
         </div>
       </div>
 
-      <div>
-        <label
-          htmlFor="tx-description"
-          className="block text-sm font-medium text-slate-700"
-        >
-          Description <span className="text-slate-400 font-normal">(optional)</span>
-        </label>
-        <input
-          id="tx-description"
-          type="text"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          placeholder="Add a short note..."
-          className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
-        />
-      </div>
-
-      <div className="flex flex-wrap justify-end gap-2">
+      <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
         {isEditing && (
           <button
             type="button"
             onClick={onCancelEdit}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-white/12 dark:bg-white/5 dark:text-slate-300"
           >
-            <X className="h-4 w-4" />
+            <X className="h-3.5 w-3.5" />
             <span>Cancel</span>
           </button>
         )}
@@ -242,7 +247,7 @@ function TransactionForm({
         <button
           type="submit"
           disabled={isSubmitting}
-          className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-emerald-700 disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+          className="hero-cta-btn inline-flex flex-1 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
         >
           {isEditing ? (
             <Save className="h-4 w-4" />
